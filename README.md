@@ -1,5 +1,5 @@
 
-# OUTDATED
+# README OUTDATED
 
 # Buffi - A Fitness Activity Tracker
 
