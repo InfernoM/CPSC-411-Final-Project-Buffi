@@ -2,20 +2,47 @@ import SwiftUI
 import SwiftData
 
 struct RoutineView: View {
-    @Query private var routines: [WorkoutRoutine]
+    @Query(sort: \WorkoutRoutine.createdAt, order: .reverse)
+    private var routines: [WorkoutRoutine]
+
+    private var activeRoutine: WorkoutRoutine? {
+        routines.first { $0.isActive }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
 
-                if let activeRoutine = routines.first(where: {
-                    $0.isActive
-                }) {
+                NavigationLink {
+                    CreateRoutineView()
+                } label: {
+                    Label(
+                        "Create Custom Routine",
+                        systemImage: "plus.circle.fill"
+                    )
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.blue)
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 12)
+                    )
+                }
+
+                if let activeRoutine = activeRoutine {
                     Text("Active Routine")
                         .font(.title2)
                         .fontWeight(.bold)
 
-                    routineCard(activeRoutine)
+                    NavigationLink {
+                        RoutineDetailView(
+                            routine: activeRoutine
+                        )
+                    } label: {
+                        routineCard(activeRoutine)
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 Text("My Routines")
@@ -27,12 +54,17 @@ struct RoutineView: View {
                         "No Workout Routines",
                         systemImage: "calendar",
                         description: Text(
-                            "Your workout routines will appear here."
+                            "Create your first workout routine."
                         )
                     )
                 } else {
                     ForEach(routines) { routine in
-                        routineCard(routine)
+                        NavigationLink {
+                            RoutineDetailView(routine: routine)
+                        } label: {
+                            routineCard(routine)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
 
@@ -73,7 +105,7 @@ struct RoutineView: View {
     private func routineCard(
         _ routine: WorkoutRoutine
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(routine.name)
                     .font(.headline)
@@ -81,18 +113,32 @@ struct RoutineView: View {
                 Spacer()
 
                 if routine.isActive {
-                    Text("Active")
-                        .font(.caption)
-                        .foregroundStyle(.green)
+                    Label(
+                        "Active",
+                        systemImage: "checkmark.circle.fill"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.green)
                 }
+
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.secondary)
             }
 
-            Text(routine.routineDescription)
-                .foregroundStyle(.secondary)
+            if !routine.routineDescription.isEmpty {
+                Text(routine.routineDescription)
+                    .foregroundStyle(.secondary)
+            }
 
-            Text("\(routine.days.count) scheduled days")
+            Text(routine.goal)
                 .font(.subheadline)
                 .foregroundStyle(.blue)
+
+            Text(
+                "\(routine.days.filter { !$0.isRestDay }.count) workout days per week"
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -115,6 +161,10 @@ struct RoutineView: View {
             Text(goal)
                 .font(.caption)
                 .foregroundStyle(.blue)
+
+            Text("Coming Soon")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
