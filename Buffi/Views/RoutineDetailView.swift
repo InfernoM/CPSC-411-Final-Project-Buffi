@@ -3,12 +3,14 @@ import SwiftData
 
 struct RoutineDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
 
     @Query private var routines: [WorkoutRoutine]
 
     let routine: WorkoutRoutine
 
     @State private var showError = false
+    @State private var showDeleteConfirmation = false
 
     private var sortedDays: [WorkoutDay] {
         routine.days.sorted {
@@ -23,10 +25,30 @@ struct RoutineDetailView: View {
         }.count
     }
 
+    private var strengthDays: Int {
+        routine.days.filter {
+            !$0.isRestDay && !$0.isCardioDay
+        }.count
+    }
+
+    private var cardioDays: Int {
+        routine.days.filter {
+            $0.isCardioDay
+        }.count
+    }
+
+    private var restDays: Int {
+        routine.days.filter {
+            $0.isRestDay
+        }.count
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 routineInformation
+
+                weeklySummary
 
                 activationButton
 
@@ -48,7 +70,56 @@ struct RoutineDetailView: View {
         .navigationTitle(routine.name)
         .navigationBarTitleDisplayMode(.inline)
         .background(Color.black.ignoresSafeArea())
-        .alert("Unable to Activate Routine", isPresented: $showError) {
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    NavigationLink {
+                        EditRoutineView(routine: routine)
+                    } label: {
+                        Label(
+                            "Edit Routine",
+                            systemImage: "pencil"
+                        )
+                    }
+
+                    if routine.isActive {
+                        Button {
+                            deactivateRoutine()
+                        } label: {
+                            Label(
+                                "Deactivate Routine",
+                                systemImage: "pause.circle"
+                            )
+                        }
+                    }
+
+                    Button(role: .destructive) {
+                        showDeleteConfirmation = true
+                    } label: {
+                        Label(
+                            "Delete Routine",
+                            systemImage: "trash"
+                        )
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title2)
+                }
+            }
+        }
+        .alert(
+            "Delete Routine?",
+            isPresented: $showDeleteConfirmation
+        ) {
+            Button("Cancel", role: .cancel) {}
+
+            Button("Delete", role: .destructive) {
+                deleteRoutine()
+            }
+        } message: {
+            Text("This will permanently delete the routine and its scheduled exercises. Your completed workout history will not be deleted.")
+        }
+        .alert("Unable to Save Changes", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Please try again.")
@@ -66,8 +137,11 @@ struct RoutineDetailView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Label(routine.goal, systemImage: "target")
-                .foregroundStyle(.blue)
+            Label(
+                routine.goal,
+                systemImage: "target"
+            )
+            .foregroundStyle(.blue)
 
             Label(
                 routine.difficulty,
@@ -85,6 +159,56 @@ struct RoutineDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(white: 0.10))
         .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var weeklySummary: some View {
+        HStack(spacing: 10) {
+            summaryCard(
+                title: "Strength",
+                count: strengthDays,
+                icon: "dumbbell.fill",
+                color: .blue
+            )
+
+            summaryCard(
+                title: "Cardio",
+                count: cardioDays,
+                icon: "figure.run",
+                color: .orange
+            )
+
+            summaryCard(
+                title: "Rest",
+                count: restDays,
+                icon: "moon.fill",
+                color: .gray
+            )
+        }
+    }
+
+    private func summaryCard(
+        title: String,
+        count: Int,
+        icon: String,
+        color: Color
+    ) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundStyle(color)
+
+            Text("\(count)")
+                .font(.title)
+                .fontWeight(.bold)
+
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(Color(white: 0.10))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private var activationButton: some View {
@@ -122,13 +246,28 @@ struct RoutineDetailView: View {
             )
             .font(.title2)
             .foregroundStyle(
-                day.isRestDay ? Color.gray : Color.blue
+                day.isRestDay
+                    ? Color.gray
+                    : day.isCardioDay
+                        ? Color.orange
+                        : Color.blue
             )
             .frame(width: 45)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(day.dayName)
-                    .font(.headline)
+                HStack {
+                    Text(day.dayName)
+                        .font(.headline)
+
+                    if day.weekday == Calendar.current.component(
+                        .weekday,
+                        from: Date()
+                    ) {
+                        Text("Today")
+                            .font(.caption2)
+                            .foregroundStyle(.blue)
+                    }
+                }
 
                 Text(day.displayName)
                     .foregroundStyle(.secondary)
@@ -158,6 +297,27 @@ struct RoutineDetailView: View {
                 savedRoutine.id == routine.id
         }
 
+        saveChanges()
+    }
+
+    private func deactivateRoutine() {
+        routine.isActive = false
+        saveChanges()
+    }
+
+    private func deleteRoutine() {
+        modelContext.delete(routine)
+
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            modelContext.rollback()
+            showError = true
+        }
+    }
+
+    private func saveChanges() {
         do {
             try modelContext.save()
         } catch {
