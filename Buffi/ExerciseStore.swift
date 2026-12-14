@@ -1,13 +1,14 @@
 
 import Foundation
+import Combine
 
-class ExerciseStore {
+class ExerciseStore: ObservableObject {
 
     // Shared instance accessible throughout Buffi
     static let shared = ExerciseStore()
 
     // Stores all exercises
-    private(set) var exercises: [Exercise] = [
+    @Published private(set) var exercises: [Exercise] = [
         Exercise(
             name: "Bench Press",
             duration: 15,
