@@ -16,8 +16,8 @@ struct BuffiApp: App {
             WorkoutDay.self,
             ScheduledExercise.self,
             WorkoutSession.self,
-            CompletedExercise.self
+            CompletedExercise.self,
+            DailyWorkout.self
         ])
     }
 }
-

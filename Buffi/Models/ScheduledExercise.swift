@@ -11,8 +11,11 @@ class ScheduledExercise {
     var notes: String
     var order: Int
 
+    var originalScheduledExerciseID: UUID?
+
     var exercise: ExerciseDefinition?
     var workoutDay: WorkoutDay?
+    var dailyWorkout: DailyWorkout?
 
     init(
         exercise: ExerciseDefinition,
@@ -21,7 +24,8 @@ class ScheduledExercise {
         weight: Double = 0,
         duration: Int = 0,
         notes: String = "",
-        order: Int = 0
+        order: Int = 0,
+        originalScheduledExerciseID: UUID? = nil
     ) {
         self.id = UUID()
         self.exercise = exercise
@@ -31,5 +35,12 @@ class ScheduledExercise {
         self.duration = duration
         self.notes = notes
         self.order = order
+
+        self.originalScheduledExerciseID =
+            originalScheduledExerciseID
+    }
+
+    var trackingID: UUID {
+        originalScheduledExerciseID ?? id
     }
 }

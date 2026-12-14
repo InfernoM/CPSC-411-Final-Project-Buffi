@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct WeeklyCalendarView: View {
 
@@ -6,11 +7,17 @@ struct WeeklyCalendarView: View {
 
     @Binding var selectedDate: Date
 
+    @Query private var dailyWorkouts: [DailyWorkout]
+
     private var calendar: Calendar {
+
         var calendar = Calendar.current
         calendar.firstWeekday = 2
+
         return calendar
     }
+
+    // MARK: - Week Information
 
     private var weekDates: [Date] {
 
@@ -22,6 +29,7 @@ struct WeeklyCalendarView: View {
         }
 
         return (0..<7).compactMap {
+
             calendar.date(
                 byAdding: .day,
                 value: $0,
@@ -42,19 +50,24 @@ struct WeeklyCalendarView: View {
         )
 
         let end = last.formatted(
-            .dateTime.month(.abbreviated).day().year()
+            .dateTime.month(.abbreviated)
+                .day()
+                .year()
         )
 
         return "\(start) – \(end)"
     }
 
     private var isCurrentWeek: Bool {
+
         calendar.isDate(
             selectedDate,
             equalTo: Date(),
             toGranularity: .weekOfYear
         )
     }
+
+    // MARK: - Main View
 
     var body: some View {
 
@@ -63,8 +76,11 @@ struct WeeklyCalendarView: View {
             HStack {
 
                 Button {
+
                     changeWeek(by: -1)
+
                 } label: {
+
                     Image(systemName: "chevron.left")
                         .font(.headline)
                         .foregroundStyle(.blue)
@@ -85,6 +101,7 @@ struct WeeklyCalendarView: View {
                     .font(.headline)
 
                     if isCurrentWeek {
+
                         Text(weekLabel)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -94,8 +111,11 @@ struct WeeklyCalendarView: View {
                 Spacer()
 
                 Button {
+
                     changeWeek(by: 1)
+
                 } label: {
+
                     Image(systemName: "chevron.right")
                         .font(.headline)
                         .foregroundStyle(.blue)
@@ -108,14 +128,46 @@ struct WeeklyCalendarView: View {
             HStack(spacing: 5) {
 
                 ForEach(weekDates, id: \.self) { date in
+
                     dayButton(date)
                 }
+            }
+
+            HStack(spacing: 12) {
+
+                legendItem(
+                    icon: "dumbbell.fill",
+                    title: "Workout",
+                    color: .blue
+                )
+
+                legendItem(
+                    icon: "figure.run",
+                    title: "Cardio",
+                    color: .orange
+                )
+
+                legendItem(
+                    icon: "moon.fill",
+                    title: "Rest",
+                    color: .gray
+                )
+
+                legendItem(
+                    icon: "pencil",
+                    title: "Custom",
+                    color: .purple
+                )
             }
         }
         .padding(10)
         .background(Color(white: 0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 16)
+        )
     }
+
+    // MARK: - Change Week
 
     private func changeWeek(by amount: Int) {
 
@@ -128,11 +180,54 @@ struct WeeklyCalendarView: View {
         }
 
         withAnimation(.easeInOut(duration: 0.2)) {
+
             selectedDate = newDate
         }
     }
 
-    private func dayButton(_ date: Date) -> some View {
+    // MARK: - Customized Workout
+
+    private func customizedWorkout(
+        for date: Date
+    ) -> DailyWorkout? {
+
+        dailyWorkouts.first {
+
+            $0.routineID == routine.id &&
+
+            calendar.isDate(
+                $0.date,
+                inSameDayAs: date
+            )
+        }
+    }
+
+    // MARK: - Exercises for Date
+
+    private func exercises(
+        for date: Date
+    ) -> [ScheduledExercise] {
+
+        if let custom = customizedWorkout(for: date) {
+
+            return custom.exercises
+        }
+
+        let weekday = calendar.component(
+            .weekday,
+            from: date
+        )
+
+        return routine.days.first {
+            $0.weekday == weekday
+        }?.exercises ?? []
+    }
+
+    // MARK: - Day Button
+
+    private func dayButton(
+        _ date: Date
+    ) -> some View {
 
         let isSelected = calendar.isDate(
             date,
@@ -141,18 +236,15 @@ struct WeeklyCalendarView: View {
 
         let isToday = calendar.isDateInToday(date)
 
-        let weekday = calendar.component(
-            .weekday,
-            from: date
-        )
+        let isCustomized =
+            customizedWorkout(for: date) != nil
 
-        let workoutDay = routine.days.first {
-            $0.weekday == weekday
-        }
+        let scheduledExercises = exercises(for: date)
 
         return Button {
 
             withAnimation(.easeInOut(duration: 0.2)) {
+
                 selectedDate = date
             }
 
@@ -167,57 +259,123 @@ struct WeeklyCalendarView: View {
                 )
                 .font(.caption2)
                 .foregroundStyle(
-                    isSelected ? Color.white : Color.secondary
+                    isSelected
+                        ? Color.white
+                        : Color.secondary
                 )
 
-                Text("\(calendar.component(.day, from: date))")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.white)
+                Text(
+                    "\(calendar.component(.day, from: date))"
+                )
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.white)
 
-                Image(systemName: dayIcon(workoutDay))
-                    .font(.system(size: 12))
+                Image(
+                    systemName: dayIcon(scheduledExercises)
+                )
+                .font(.system(size: 12))
+                .foregroundStyle(
+                    isSelected
+                        ? Color.white
+                        : dayColor(scheduledExercises)
+                )
+
+                Image(systemName: "pencil")
+                    .font(.system(size: 9))
                     .foregroundStyle(
                         isSelected
                             ? Color.white
-                            : dayColor(workoutDay)
+                            : Color.purple
                     )
+                    .opacity(isCustomized ? 1 : 0)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
+            .padding(.vertical, 10)
             .background(
-                isSelected ? Color.blue : Color.clear
+                isSelected
+                    ? Color.blue
+                    : Color.clear
             )
             .clipShape(
                 RoundedRectangle(cornerRadius: 12)
             )
             .overlay {
+
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(
-                        isToday ? Color.blue : Color.clear,
+                        isToday
+                            ? Color.blue
+                            : Color.clear,
                         lineWidth: 1.5
                     )
             }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(
+            date.formatted(date: .complete, time: .omitted)
+            + (isCustomized ? ", customized workout" : "")
+        )
     }
 
-    private func dayIcon(_ day: WorkoutDay?) -> String {
+    // MARK: - Day Icons
 
-        guard let day = day, !day.isRestDay else {
+    private func dayIcon(
+        _ exercises: [ScheduledExercise]
+    ) -> String {
+
+        if exercises.isEmpty {
+
             return "moon.fill"
         }
 
-        return day.isCardioDay
-            ? "figure.run"
-            : "dumbbell.fill"
+        if exercises.allSatisfy({
+            $0.exercise?.isCardio == true
+        }) {
+
+            return "figure.run"
+        }
+
+        return "dumbbell.fill"
     }
 
-    private func dayColor(_ day: WorkoutDay?) -> Color {
+    // MARK: - Day Colors
 
-        guard let day = day, !day.isRestDay else {
+    private func dayColor(
+        _ exercises: [ScheduledExercise]
+    ) -> Color {
+
+        if exercises.isEmpty {
+
             return .gray
         }
 
-        return day.isCardioDay ? .orange : .blue
+        if exercises.allSatisfy({
+            $0.exercise?.isCardio == true
+        }) {
+
+            return .orange
+        }
+
+        return .blue
+    }
+
+    // MARK: - Legend
+
+    private func legendItem(
+        icon: String,
+        title: String,
+        color: Color
+    ) -> some View {
+
+        HStack(spacing: 3) {
+
+            Image(systemName: icon)
+                .font(.system(size: 9))
+                .foregroundStyle(color)
+
+            Text(title)
+                .font(.system(size: 9))
+                .foregroundStyle(.secondary)
+        }
     }
 }
