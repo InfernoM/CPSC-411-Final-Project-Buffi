@@ -1,3 +1,5 @@
+// Displays a scheduled exercise and its completion status
+
 import SwiftUI
 
 struct DailyExerciseRow: View {
@@ -5,10 +7,12 @@ struct DailyExerciseRow: View {
     let scheduled: ScheduledExercise
     let isCompleted: Bool
 
+    // Checks whether the exercise is a cardio activity
     private var isCardio: Bool {
         scheduled.exercise?.isCardio == true
     }
 
+    // Builds the interface for daily exercise row
     var body: some View {
 
         HStack(spacing: 15) {

@@ -1,8 +1,11 @@
+// Displays details for an original exercise log entry
+
 import SwiftUI
 
 struct ExerciseDetailView: View {
     let exercise: Exercise
 
+    // Builds the interface for exercise detail
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {

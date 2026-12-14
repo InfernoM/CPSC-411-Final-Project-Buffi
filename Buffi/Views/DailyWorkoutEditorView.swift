@@ -1,3 +1,5 @@
+// Lets users customize the workout for one calendar date
+
 import SwiftUI
 import SwiftData
 
@@ -12,12 +14,14 @@ struct DailyWorkoutEditorView: View {
     @State private var showResetConfirmation = false
     @State private var showError = false
 
+    // Sorts scheduled exercises by their saved order
     private var sortedExercises: [ScheduledExercise] {
         workout.exercises.sorted {
             $0.order < $1.order
         }
     }
 
+    // Builds the interface for daily workout editor
     var body: some View {
 
         List {
@@ -43,6 +47,7 @@ struct DailyWorkoutEditorView: View {
                 Text("Selected Date")
             }
 
+            // Groups the controls or information for workout information
             Section("Workout Information") {
 
                 TextField(
@@ -61,6 +66,7 @@ struct DailyWorkoutEditorView: View {
                 }
             }
 
+            // Groups the controls or information for exercises
             Section("Exercises") {
 
                 if sortedExercises.isEmpty {
@@ -145,6 +151,7 @@ struct DailyWorkoutEditorView: View {
                 .fontWeight(.semibold)
             }
         }
+        // Presents the associated editing or selection screen
         .sheet(isPresented: $showExercisePicker) {
 
             NavigationStack {
@@ -187,6 +194,7 @@ struct DailyWorkoutEditorView: View {
 
     // MARK: - Exercise Row
 
+    // Displays the exercise information in a list row
     private func exerciseRow(
         _ scheduled: ScheduledExercise
     ) -> some View {
@@ -237,12 +245,14 @@ struct DailyWorkoutEditorView: View {
 
     // MARK: - Delete Exercises
 
+    // Removes the selected scheduled exercises and saves the changes
     private func deleteExercises(
         at offsets: IndexSet
     ) {
 
         let exercises = sortedExercises
 
+        // Processes each item in the collection
         for index in offsets {
             modelContext.delete(exercises[index])
         }
@@ -252,6 +262,7 @@ struct DailyWorkoutEditorView: View {
 
     // MARK: - Reorder Exercises
 
+    // Updates the order of exercises after they are rearranged
     private func moveExercises(
         from source: IndexSet,
         to destination: Int
@@ -264,6 +275,7 @@ struct DailyWorkoutEditorView: View {
             toOffset: destination
         )
 
+        // Processes each item in the collection
         for (index, exercise) in exercises.enumerated() {
             exercise.order = index
         }
@@ -273,8 +285,10 @@ struct DailyWorkoutEditorView: View {
 
     // MARK: - Reset Workout
 
+    // Removes the daily customization to restore the repeating routine
     private func resetWorkout() {
 
+        // Attempts the operation and handles any errors
         do {
 
             try DailyWorkoutService.resetWorkout(
@@ -293,15 +307,19 @@ struct DailyWorkoutEditorView: View {
     // MARK: - Save Changes
 
     @discardableResult
+    // Saves changes to persistent storage and handles errors
     private func saveChanges() -> Bool {
 
+        // Attempts the operation and handles any errors
         do {
 
+            // Persists the changes to the database
             try modelContext.save()
             return true
 
         } catch {
 
+            // Reverts unsaved changes after an error
             modelContext.rollback()
             showError = true
             return false

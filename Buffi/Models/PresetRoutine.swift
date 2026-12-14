@@ -1,3 +1,5 @@
+// Defines the templates used to build premade routines
+
 import Foundation
 
 struct PresetExercise {
@@ -25,12 +27,14 @@ struct PresetRoutine: Identifiable {
     let icon: String
     let days: [PresetDay]
 
+    // Counts days with scheduled exercises
     var workoutDays: Int {
         days.filter {
             !$0.exercises.isEmpty
         }.count
     }
 
+    // Counts the rest days in the routine
     var restDays: Int {
         7 - workoutDays
     }

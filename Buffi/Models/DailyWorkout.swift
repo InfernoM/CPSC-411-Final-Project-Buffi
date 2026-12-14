@@ -1,3 +1,5 @@
+// Stores a customized workout for a specific calendar date
+
 import Foundation
 import SwiftData
 
@@ -8,12 +10,14 @@ class DailyWorkout {
     var routineID: UUID
     var name: String
 
+    // Defines the relationship and deletes dependent records with their parent
     @Relationship(
         deleteRule: .cascade,
         inverse: \ScheduledExercise.dailyWorkout
     )
     var exercises: [ScheduledExercise] = []
 
+    // Initializes the daily workout with the supplied values
     init(
         date: Date,
         routineID: UUID,
@@ -25,10 +29,12 @@ class DailyWorkout {
         self.name = name
     }
 
+    // Checks whether the day has no scheduled exercises
     var isRestDay: Bool {
         exercises.isEmpty
     }
 
+    // Checks whether all scheduled exercises are cardio
     var isCardioDay: Bool {
         !exercises.isEmpty &&
         exercises.allSatisfy {
@@ -36,6 +42,7 @@ class DailyWorkout {
         }
     }
 
+    // Determines the workout name based on its scheduled exercises
     var displayName: String {
         if isRestDay {
             return "Rest Day"

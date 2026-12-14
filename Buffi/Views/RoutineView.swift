@@ -1,19 +1,25 @@
+// Displays saved routines and available premade templates
+
 import SwiftUI
 import SwiftData
 
 struct RoutineView: View {
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query(sort: \WorkoutRoutine.createdAt, order: .reverse)
     private var routines: [WorkoutRoutine]
 
+    // Finds the currently active workout routine
     private var activeRoutine: WorkoutRoutine? {
         routines.first { $0.isActive }
     }
 
+    // Returns routines that are not currently active
     private var inactiveRoutines: [WorkoutRoutine] {
         routines.filter { !$0.isActive }
     }
 
+    // Builds the interface for routine
     var body: some View {
 
         ScrollView {
@@ -109,6 +115,7 @@ struct RoutineView: View {
 
     // MARK: - Create Routine Button
 
+    // Opens the custom routine creation screen
     private var createRoutineButton: some View {
 
         NavigationLink {
@@ -134,6 +141,7 @@ struct RoutineView: View {
 
     // MARK: - Saved Routine Card
 
+    // Displays a saved routine and its basic information
     private func routineCard(
         _ routine: WorkoutRoutine
     ) -> some View {
@@ -197,6 +205,7 @@ struct RoutineView: View {
 
     // MARK: - Premade Routine Card
 
+    // Displays a preview card for a premade routine
     private func presetCard(
         _ preset: PresetRoutine
     ) -> some View {
@@ -246,6 +255,7 @@ struct RoutineView: View {
 
     // MARK: - Weekly Preview
 
+    // Shows which weekdays contain workouts in a premade routine
     private func presetWeekPreview(
         _ preset: PresetRoutine
     ) -> some View {

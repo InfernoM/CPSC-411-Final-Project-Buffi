@@ -1,16 +1,21 @@
+// Displays today's entries from the original exercise log
+
 import SwiftUI
 import SwiftData
 
 struct ExerciseListView: View {
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query(sort: \Exercise.date, order: .reverse)
     private var exercises: [Exercise]
 
+    // Filters the original exercise records to those logged today
     private var todaysExercises: [Exercise] {
         exercises.filter {
             Calendar.current.isDateInToday($0.date)
         }
     }
 
+    // Builds the interface for exercise list
     var body: some View {
         List(todaysExercises) { exercise in
             NavigationLink {

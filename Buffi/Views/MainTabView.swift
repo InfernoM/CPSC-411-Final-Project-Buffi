@@ -1,3 +1,5 @@
+// Provides the four main tabs and initializes the exercise library
+
 import SwiftUI
 import SwiftData
 
@@ -7,6 +9,7 @@ struct MainTabView: View {
     @State private var selectedTab = 0
     @State private var showLibraryError = false
 
+    // Builds the interface for the four main navigation tabs
     var body: some View {
         TabView(selection: $selectedTab) {
 
@@ -43,12 +46,15 @@ struct MainTabView: View {
             .tag(3)
         }
         .tint(.blue)
+        // Runs initialization work when the view appears
         .task {
+            // Attempts the operation and handles any errors
             do {
                 try ExerciseLibraryData.seedExercises(
                     context: modelContext
                 )
             } catch {
+                // Reverts unsaved changes after an error
                 modelContext.rollback()
                 showLibraryError = true
                 print("Exercise library error: \(error)")

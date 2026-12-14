@@ -1,3 +1,5 @@
+// Provides the original exercise logging form
+
 import SwiftUI
 import SwiftData
 
@@ -13,6 +15,7 @@ struct AddEditExerciseView: View {
     @State private var showSaveError = false
     @State private var savedName = ""
 
+    // Builds the interface for add edit exercise
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -63,6 +66,7 @@ struct AddEditExerciseView: View {
         }
     }
 
+    // Validates and saves the exercise information
     private func saveExercise() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -70,6 +74,7 @@ struct AddEditExerciseView: View {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
 
+        // Checks that the required values are available before continuing
         guard !trimmedName.isEmpty,
               let minutes = Int(duration),
               minutes > 0,
@@ -87,7 +92,9 @@ struct AddEditExerciseView: View {
 
         modelContext.insert(exercise)
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try modelContext.save()
             savedName = trimmedName
             showSaved = true
@@ -99,6 +106,7 @@ struct AddEditExerciseView: View {
 }
 
 private struct ExerciseFieldStyle: ViewModifier {
+    // Builds the interface for add edit exercise
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, 12)

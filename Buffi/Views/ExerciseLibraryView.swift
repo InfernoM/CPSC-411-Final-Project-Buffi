@@ -1,20 +1,25 @@
+// Displays the searchable and filterable exercise library
+
 import SwiftUI
 import SwiftData
 
 struct ExerciseLibraryView: View {
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query(sort: \ExerciseDefinition.name)
     private var exercises: [ExerciseDefinition]
 
     @State private var searchText = ""
     @State private var selectedFilter = "All"
 
+    // Builds the list of available exercise filters
     private var filters: [String] {
         ["All"] +
         MuscleGroup.allCases.map { $0.rawValue } +
         ["Cardio"]
     }
 
+    // Filters the exercise library using the search text and selected category
     private var filteredExercises: [ExerciseDefinition] {
         exercises.filter { exercise in
 
@@ -42,6 +47,7 @@ struct ExerciseLibraryView: View {
         }
     }
 
+    // Builds the interface for exercise library
     var body: some View {
         VStack(spacing: 12) {
 
@@ -91,6 +97,7 @@ struct ExerciseLibraryView: View {
         .background(Color.black.ignoresSafeArea())
     }
 
+    // Displays the scrollable muscle group filter buttons
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
 
@@ -125,6 +132,7 @@ struct ExerciseLibraryView: View {
         }
     }
 
+    // Displays the exercise information in a list row
     private func exerciseRow(
         _ exercise: ExerciseDefinition
     ) -> some View {

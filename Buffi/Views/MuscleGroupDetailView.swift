@@ -1,9 +1,12 @@
+// Displays detailed training statistics for a selected muscle
+
 import SwiftUI
 
 struct MuscleGroupDetailView: View {
 
     let statistics: MuscleStatistics
 
+    // Chooses a color based on the muscle training goal
     private var statusColor: Color {
         if statistics.goalMet {
             return .green
@@ -16,6 +19,7 @@ struct MuscleGroupDetailView: View {
         return .red
     }
 
+    // Builds the interface for muscle group detail
     var body: some View {
 
         ScrollView {
@@ -65,6 +69,7 @@ struct MuscleGroupDetailView: View {
 
     // MARK: - Muscle Header
 
+    // Displays the selected muscle and its weekly progress
     private var muscleHeader: some View {
 
         VStack(alignment: .leading, spacing: 15) {
@@ -109,6 +114,7 @@ struct MuscleGroupDetailView: View {
 
     // MARK: - Training Summary
 
+    // Displays direct days, indirect days and direct sets
     private var trainingSummary: some View {
 
         HStack(spacing: 10) {
@@ -133,6 +139,7 @@ struct MuscleGroupDetailView: View {
         }
     }
 
+    // Displays a summary value with its label
     private func summaryCard(
         title: String,
         value: Int,
@@ -159,6 +166,7 @@ struct MuscleGroupDetailView: View {
 
     // MARK: - Training Dates
 
+    // Displays the dates on which the muscle was trained
     private func trainingDatesSection(
         title: String,
         dates: [Date],
@@ -220,6 +228,7 @@ struct MuscleGroupDetailView: View {
 
     // MARK: - Completed Exercises
 
+    // Lists completed exercises associated with the muscle group
     private func exerciseSection(
         title: String,
         exercises: [CompletedExercise],

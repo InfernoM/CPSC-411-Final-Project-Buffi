@@ -1,3 +1,5 @@
+// Displays and manages the workout for the selected calendar date
+
 import SwiftUI
 import SwiftData
 
@@ -7,8 +9,11 @@ struct TodayView: View {
 
     @Binding var selectedTab: Int
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query private var routines: [WorkoutRoutine]
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query private var completedExercises: [CompletedExercise]
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query private var dailyWorkouts: [DailyWorkout]
 
     @State private var selectedDate = Date()
@@ -17,10 +22,12 @@ struct TodayView: View {
 
     // MARK: - Workout Information
 
+    // Finds the currently active workout routine
     private var activeRoutine: WorkoutRoutine? {
         routines.first { $0.isActive }
     }
 
+    // Finds the repeating workout day for the selected date
     private var selectedDay: WorkoutDay? {
 
         let weekday = Calendar.current.component(
@@ -33,8 +40,10 @@ struct TodayView: View {
         }
     }
 
+    // Finds the customized workout for the selected routine and date
     private var customizedWorkout: DailyWorkout? {
 
+        // Checks that the required values are available before continuing
         guard let routine = activeRoutine else {
             return nil
         }
@@ -48,6 +57,7 @@ struct TodayView: View {
         }
     }
 
+    // Returns the customized exercises or the repeating workout in order
     private var selectedExercises: [ScheduledExercise] {
 
         let exercises =
@@ -60,6 +70,7 @@ struct TodayView: View {
         }
     }
 
+    // Determines the workout title from its exercises and saved name
     private var workoutName: String {
 
         if selectedExercises.isEmpty {
@@ -83,12 +94,14 @@ struct TodayView: View {
             : name
     }
 
+    // Checks whether the selected date is today
     private var isToday: Bool {
         Calendar.current.isDateInToday(selectedDate)
     }
 
     // MARK: - Completion Tracking
 
+    // Collects the tracking IDs completed on the selected date
     private var completedIDs: Set<UUID> {
 
         let records = completedExercises.filter {
@@ -103,6 +116,7 @@ struct TodayView: View {
         )
     }
 
+    // Counts completed exercises
     private var completedCount: Int {
 
         selectedExercises.filter {
@@ -110,10 +124,12 @@ struct TodayView: View {
         }.count
     }
 
+    // Counts exercises scheduled for the selected date
     private var totalExercises: Int {
         selectedExercises.count
     }
 
+    // Checks whether all scheduled exercises have been completed
     private var workoutComplete: Bool {
 
         totalExercises > 0 &&
@@ -122,17 +138,21 @@ struct TodayView: View {
 
     // MARK: - Next Workout
 
+    // Finds the next scheduled workout while respecting daily customizations
     private var nextWorkout:
         (date: Date, name: String, count: Int)? {
 
+        // Checks that the required values are available before continuing
         guard let routine = activeRoutine else {
             return nil
         }
 
         let calendar = Calendar.current
 
+        // Processes each item in the collection
         for offset in 1...14 {
 
+            // Checks that the required values are available before continuing
             guard let date = calendar.date(
                 byAdding: .day,
                 value: offset,
@@ -141,7 +161,7 @@ struct TodayView: View {
                 continue
             }
 
-            // Check for a customized workout first.
+            // Check for a customized workout first
 
             if let custom = dailyWorkouts.first(where: {
                 $0.routineID == routine.id &&
@@ -163,7 +183,7 @@ struct TodayView: View {
                 continue
             }
 
-            // Otherwise use the repeating routine.
+            // Otherwise use the repeating routine
 
             let weekday = calendar.component(
                 .weekday,
@@ -188,6 +208,7 @@ struct TodayView: View {
 
     // MARK: - Main View
 
+    // Builds the interface for today
     var body: some View {
 
         List {
@@ -263,6 +284,7 @@ struct TodayView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Buffi")
 
+        // Presents the associated editing or selection screen
         .sheet(item: $editingWorkout) { workout in
 
             NavigationStack {
@@ -288,6 +310,7 @@ struct TodayView: View {
 
     // MARK: - Routine Header
 
+    // Displays the active routine or the selected routine details
     private func routineHeader(
         _ routine: WorkoutRoutine
     ) -> some View {
@@ -328,6 +351,7 @@ struct TodayView: View {
 
     // MARK: - Date Header
 
+    // Displays the selected date and a way to return to today
     private var dateHeader: some View {
 
         HStack {
@@ -368,6 +392,7 @@ struct TodayView: View {
 
     // MARK: - Workout Header
 
+    // Displays the selected workout title and editing controls
     private var workoutHeader: some View {
 
         VStack(alignment: .leading, spacing: 12) {
@@ -423,6 +448,7 @@ struct TodayView: View {
 
     // MARK: - Customization Label
 
+    // Indicates that the workout has been customized for this date
     private var customizationLabel: some View {
 
         HStack(spacing: 8) {
@@ -445,6 +471,7 @@ struct TodayView: View {
 
     // MARK: - Exercise Rows
 
+    // Displays a daily exercise with completion and undo actions
     private func exerciseListRow(
         scheduled: ScheduledExercise,
         routine: WorkoutRoutine
@@ -486,6 +513,7 @@ struct TodayView: View {
         )
         .listRowSeparator(.hidden)
 
+        // Adds swipe actions for managing the selected exercise
         .swipeActions(
             edge: .trailing,
             allowsFullSwipe: false
@@ -526,6 +554,7 @@ struct TodayView: View {
             }
         }
 
+        // Provides additional actions when the row is long pressed
         .contextMenu {
 
             if isCompleted {
@@ -564,6 +593,7 @@ struct TodayView: View {
 
     // MARK: - Workout Complete
 
+    // Displays a message when the workout is complete
     private var workoutCompleteView: some View {
 
         VStack(spacing: 16) {
@@ -594,6 +624,7 @@ struct TodayView: View {
 
     // MARK: - No Active Routine
 
+    // Prompts the user to choose or create a workout routine
     private var noRoutineView: some View {
 
         VStack(spacing: 20) {
@@ -638,6 +669,7 @@ struct TodayView: View {
 
     // MARK: - Rest Day
 
+    // Displays recovery information and the next workout on rest days
     private var restDayView: some View {
 
         VStack(spacing: 20) {
@@ -691,6 +723,7 @@ struct TodayView: View {
 
     // MARK: - Upcoming Workout
 
+    // Displays the date and details of the next scheduled workout
     private func nextWorkoutCard(
         date: Date,
         name: String,
@@ -730,12 +763,15 @@ struct TodayView: View {
 
     // MARK: - Edit Workout
 
+    // Creates or retrieves the daily workout and opens its editor
     private func editWorkout() {
 
+        // Checks that the required values are available before continuing
         guard let routine = activeRoutine else {
             return
         }
 
+        // Attempts the operation and handles any errors
         do {
 
             let workout = try DailyWorkoutService.createWorkout(
@@ -756,11 +792,13 @@ struct TodayView: View {
 
     // MARK: - Complete Exercise
 
+    // Records an exercise as completed for the selected date
     private func completeExercise(
         _ scheduled: ScheduledExercise,
         routine: WorkoutRoutine
     ) {
 
+        // Attempts the operation and handles any errors
         do {
 
             try WorkoutTrackingService.completeExercise(
@@ -780,10 +818,12 @@ struct TodayView: View {
 
     // MARK: - Undo Exercise
 
+    // Calls the tracking service to undo a completed exercise
     private func undoExercise(
         _ scheduled: ScheduledExercise
     ) {
 
+        // Attempts the operation and handles any errors
         do {
 
             try WorkoutTrackingService.undoCompletion(

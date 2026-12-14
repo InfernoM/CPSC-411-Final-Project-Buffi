@@ -1,13 +1,17 @@
+// Displays completed exercises grouped by date
+
 import SwiftUI
 
 struct WorkoutHistoryView: View {
 
     let records: [CompletedExercise]
 
+    // Provides the calendar used for date calculations
     private var calendar: Calendar {
         Calendar.current
     }
 
+    // Groups completed exercises by calendar date
     private var groupedRecords: [Date: [CompletedExercise]] {
 
         Dictionary(grouping: records) {
@@ -15,10 +19,12 @@ struct WorkoutHistoryView: View {
         }
     }
 
+    // Returns the recorded training dates in newest-first order
     private var trainingDates: [Date] {
         groupedRecords.keys.sorted(by: >)
     }
 
+    // Builds the interface for workout history
     var body: some View {
 
         List {
@@ -82,6 +88,7 @@ struct WorkoutHistoryView: View {
         .background(Color.black.ignoresSafeArea())
     }
 
+    // Displays a completed exercise and its recorded configuration
     private func historyRow(
         _ exercise: CompletedExercise
     ) -> some View {

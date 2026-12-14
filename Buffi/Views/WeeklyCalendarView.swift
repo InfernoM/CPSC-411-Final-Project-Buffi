@@ -1,3 +1,5 @@
+// Displays a navigable weekly calendar with workout indicators
+
 import SwiftUI
 import SwiftData
 
@@ -7,8 +9,10 @@ struct WeeklyCalendarView: View {
 
     @Binding var selectedDate: Date
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query private var dailyWorkouts: [DailyWorkout]
 
+    // Provides the calendar used for date calculations
     private var calendar: Calendar {
 
         var calendar = Calendar.current
@@ -19,8 +23,10 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Week Information
 
+    // Builds the seven dates in the selected week
     private var weekDates: [Date] {
 
+        // Checks that the required values are available before continuing
         guard let startOfWeek = calendar.dateInterval(
             of: .weekOfYear,
             for: selectedDate
@@ -38,8 +44,10 @@ struct WeeklyCalendarView: View {
         }
     }
 
+    // Formats the selected week's date range
     private var weekLabel: String {
 
+        // Checks that the required values are available before continuing
         guard let first = weekDates.first,
               let last = weekDates.last else {
             return ""
@@ -58,6 +66,7 @@ struct WeeklyCalendarView: View {
         return "\(start) – \(end)"
     }
 
+    // Checks whether the selected date is in the current week
     private var isCurrentWeek: Bool {
 
         calendar.isDate(
@@ -69,6 +78,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Main View
 
+    // Builds the interface for weekly calendar
     var body: some View {
 
         VStack(spacing: 12) {
@@ -169,8 +179,10 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Change Week
 
+    // Moves the selected date by the requested number of weeks
     private func changeWeek(by amount: Int) {
 
+        // Checks that the required values are available before continuing
         guard let newDate = calendar.date(
             byAdding: .weekOfYear,
             value: amount,
@@ -187,6 +199,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Customized Workout
 
+    // Finds the customized workout for the selected routine and date
     private func customizedWorkout(
         for date: Date
     ) -> DailyWorkout? {
@@ -204,6 +217,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Exercises for Date
 
+    // Retrieves the customized or repeating exercises for a date
     private func exercises(
         for date: Date
     ) -> [ScheduledExercise] {
@@ -225,6 +239,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Day Button
 
+    // Displays a selectable calendar day and its workout indicators
     private func dayButton(
         _ date: Date
     ) -> some View {
@@ -319,6 +334,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Day Icons
 
+    // Chooses an icon based on the type of workout
     private func dayIcon(
         _ exercises: [ScheduledExercise]
     ) -> String {
@@ -340,6 +356,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Day Colors
 
+    // Chooses a color based on the type of workout
     private func dayColor(
         _ exercises: [ScheduledExercise]
     ) -> Color {
@@ -361,6 +378,7 @@ struct WeeklyCalendarView: View {
 
     // MARK: - Legend
 
+    // Displays a legend entry explaining a color or icon
     private func legendItem(
         icon: String,
         title: String,

@@ -1,7 +1,10 @@
+// Defines the built-in weekly workout plans
+
 import Foundation
 
 struct PresetRoutineData {
 
+    // Collects all available premade workout templates
     static let allRoutines: [PresetRoutine] = [
         pushPullLegs,
         upperLower,
@@ -11,6 +14,7 @@ struct PresetRoutineData {
 
     // MARK: - Push Pull Legs
 
+    // Defines the exercises for push days
     private static let pushExercises: [PresetExercise] = [
         PresetExercise(
             name: "Barbell Bench Press",
@@ -39,6 +43,7 @@ struct PresetRoutineData {
         )
     ]
 
+    // Defines the exercises for pull days
     private static let pullExercises: [PresetExercise] = [
         PresetExercise(
             name: "Lat Pulldown",
@@ -67,6 +72,7 @@ struct PresetRoutineData {
         )
     ]
 
+    // Defines the exercises for leg days
     private static let legExercises: [PresetExercise] = [
         PresetExercise(
             name: "Barbell Squat",
@@ -100,6 +106,7 @@ struct PresetRoutineData {
         )
     ]
 
+    // Defines the six-day push pull legs routine
     static let pushPullLegs = PresetRoutine(
         id: "ppl",
         name: "Push Pull Legs",
@@ -151,6 +158,7 @@ struct PresetRoutineData {
 
     // MARK: - Upper Lower
 
+    // Defines the exercises for upper body days
     private static let upperExercises: [PresetExercise] = [
         PresetExercise(
             name: "Barbell Bench Press",
@@ -184,6 +192,7 @@ struct PresetRoutineData {
         )
     ]
 
+    // Defines the exercises for lower body days
     private static let lowerExercises: [PresetExercise] = [
         PresetExercise(
             name: "Barbell Squat",
@@ -217,6 +226,7 @@ struct PresetRoutineData {
         )
     ]
 
+    // Defines the four-day upper and lower body routine
     static let upperLower = PresetRoutine(
         id: "upper_lower",
         name: "Upper / Lower",
@@ -268,6 +278,7 @@ struct PresetRoutineData {
 
     // MARK: - Full Body
 
+    // Defines the exercises for full body days
     private static let fullBodyExercises: [PresetExercise] = [
         PresetExercise(
             name: "Leg Press",
@@ -301,6 +312,7 @@ struct PresetRoutineData {
         )
     ]
 
+    // Defines the three-day full body routine
     static let fullBody = PresetRoutine(
         id: "full_body",
         name: "Full Body",
@@ -352,6 +364,7 @@ struct PresetRoutineData {
 
     // MARK: - Bro Split
 
+    // Defines the five-day muscle group split
     static let broSplit = PresetRoutine(
         id: "bro_split",
         name: "Bro Split",

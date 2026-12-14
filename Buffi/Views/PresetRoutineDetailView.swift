@@ -1,3 +1,5 @@
+// Previews a premade routine before saving it
+
 import SwiftUI
 import SwiftData
 
@@ -14,6 +16,7 @@ struct PresetRoutineDetailView: View {
     @State private var showConfirmation = false
     @State private var activateRoutine = true
 
+    // Sorts the workout days from Monday through Sunday
     private var sortedDays: [PresetDay] {
         preset.days.sorted {
             (($0.weekday + 5) % 7) <
@@ -21,6 +24,7 @@ struct PresetRoutineDetailView: View {
         }
     }
 
+    // Builds the interface for preset routine detail
     var body: some View {
 
         ScrollView {
@@ -102,6 +106,7 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Routine Header
 
+    // Displays the active routine or the selected routine details
     private var routineHeader: some View {
 
         VStack(alignment: .leading, spacing: 16) {
@@ -137,6 +142,7 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Weekly Summary
 
+    // Displays summary counts for the week
     private var weeklySummary: some View {
 
         HStack(spacing: 12) {
@@ -157,6 +163,7 @@ struct PresetRoutineDetailView: View {
         }
     }
 
+    // Displays a summary value with its label
     private func summaryCard(
         title: String,
         value: Int,
@@ -186,6 +193,7 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Information Card
 
+    // Displays information about the routine and its benefits
     private func informationCard(
         title: String,
         text: String,
@@ -212,6 +220,7 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Workout Day
 
+    // Displays a workout day and its scheduled exercises or summary
     private func dayCard(
         _ day: PresetDay
     ) -> some View {
@@ -331,6 +340,7 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Save Section
 
+    // Displays the options for saving and activating a premade routine
     private var saveSection: some View {
 
         VStack(spacing: 16) {
@@ -373,6 +383,7 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Weekday Name
 
+    // Converts a weekday number into its name
     private func weekdayName(
         _ weekday: Int
     ) -> String {
@@ -391,8 +402,10 @@ struct PresetRoutineDetailView: View {
 
     // MARK: - Save Routine
 
+    // Saves a personal copy of the premade routine
     private func saveRoutine() {
 
+        // Attempts the operation and handles any errors
         do {
 
             _ = try PresetRoutineService.saveRoutine(

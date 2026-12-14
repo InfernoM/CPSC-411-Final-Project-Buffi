@@ -1,3 +1,5 @@
+// Stores a snapshot of an exercise when it is completed
+
 import Foundation
 import SwiftData
 
@@ -20,6 +22,7 @@ class CompletedExercise {
 
     var session: WorkoutSession?
 
+    // Initializes the completed exercise with the supplied values
     init(
         scheduledExercise: ScheduledExercise,
         completedAt: Date = Date()

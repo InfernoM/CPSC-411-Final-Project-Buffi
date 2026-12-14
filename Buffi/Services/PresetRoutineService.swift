@@ -1,9 +1,12 @@
+// Converts premade workout templates into saved routines
+
 import Foundation
 import SwiftData
 
 enum PresetRoutineError: LocalizedError {
     case exerciseNotFound(String)
 
+    // Provides a readable description of the routine error
     var errorDescription: String? {
         switch self {
         case .exerciseNotFound(let name):
@@ -15,6 +18,7 @@ enum PresetRoutineError: LocalizedError {
 @MainActor
 struct PresetRoutineService {
 
+    // Saves a personal copy of the premade routine
     static func saveRoutine(
         preset: PresetRoutine,
         activate: Bool,
@@ -29,9 +33,11 @@ struct PresetRoutineService {
             FetchDescriptor<WorkoutRoutine>()
         )
 
-        // Verify that all required exercises exist.
+        // Verify that all required exercises exist
 
+        // Processes each item in the collection
         for presetDay in preset.days {
+            // Processes each item in the collection
             for presetExercise in presetDay.exercises {
 
                 guard exercises.contains(where: {
@@ -44,15 +50,16 @@ struct PresetRoutineService {
             }
         }
 
-        // Deactivate other routines if necessary.
+        // Deactivate other routines if necessary
 
         if activate {
+            // Processes each item in the collection
             for routine in existingRoutines {
                 routine.isActive = false
             }
         }
 
-        // Create the workout routine.
+        // Create the workout routine
 
         let routine = WorkoutRoutine(
             name: preset.name,
@@ -65,8 +72,9 @@ struct PresetRoutineService {
 
         context.insert(routine)
 
-        // Create the workout days.
+        // Create the workout days
 
+        // Processes each item in the collection
         for presetDay in preset.days {
 
             let day = WorkoutDay(
@@ -78,14 +86,16 @@ struct PresetRoutineService {
 
             day.routine = routine
 
-            // Add exercises to each workout day.
+            // Add exercises to each workout day
 
             for (index, presetExercise) in
                 presetDay.exercises.enumerated() {
 
+                // Checks that the required values are available before continuing
                 guard let exercise = exercises.first(where: {
                     $0.name == presetExercise.name
                 }) else {
+                    // Reverts unsaved changes after an error
                     context.rollback()
 
                     throw PresetRoutineError.exerciseNotFound(
@@ -114,10 +124,13 @@ struct PresetRoutineService {
             }
         }
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try context.save()
             return routine
         } catch {
+            // Reverts unsaved changes after an error
             context.rollback()
             throw error
         }

@@ -1,3 +1,5 @@
+// Defines the standardized muscle groups used throughout Buffi
+
 import Foundation
 
 enum MuscleGroup: String, CaseIterable, Codable, Identifiable {
@@ -13,6 +15,7 @@ enum MuscleGroup: String, CaseIterable, Codable, Identifiable {
     case calves = "Calves"
     case abs = "Abs"
 
+    // Provides a stable identifier for the item
     var id: String {
         rawValue
     }

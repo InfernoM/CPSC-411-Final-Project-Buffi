@@ -1,3 +1,5 @@
+// Manages date-specific workout copies and resets
+
 import Foundation
 import SwiftData
 
@@ -6,6 +8,7 @@ struct DailyWorkoutService {
 
     // MARK: - Find Customized Workout
 
+    // Looks up a customized workout for a routine and date
     static func findWorkout(
         routine: WorkoutRoutine,
         date: Date,
@@ -18,6 +21,7 @@ struct DailyWorkoutService {
             for: date
         )
 
+        // Checks that the required values are available before continuing
         guard let endOfDay = calendar.date(
             byAdding: .day,
             value: 1,
@@ -41,6 +45,7 @@ struct DailyWorkoutService {
 
     // MARK: - Create Customized Workout
 
+    // Creates a date-specific copy of the repeating workout if needed
     static func createWorkout(
         routine: WorkoutRoutine,
         day: WorkoutDay?,
@@ -69,8 +74,10 @@ struct DailyWorkoutService {
                 $0.order < $1.order
             } ?? []
 
+        // Processes each item in the collection
         for original in originalExercises {
 
+            // Checks that the required values are available before continuing
             guard let exercise = original.exercise else {
                 continue
             }
@@ -92,11 +99,14 @@ struct DailyWorkoutService {
             copy.dailyWorkout = dailyWorkout
         }
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try context.save()
             return dailyWorkout
 
         } catch {
+            // Reverts unsaved changes after an error
             context.rollback()
             throw error
         }
@@ -104,6 +114,7 @@ struct DailyWorkoutService {
 
     // MARK: - Reset Customized Workout
 
+    // Removes the daily customization to restore the repeating routine
     static func resetWorkout(
         _ workout: DailyWorkout,
         context: ModelContext
@@ -114,15 +125,19 @@ struct DailyWorkoutService {
             context: context
         )
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try context.save()
 
         } catch {
+            // Reverts unsaved changes after an error
             context.rollback()
             throw error
         }
     }
 
+    // Removes the customized workout from the model context
     private static func modelContextDelete(
         _ workout: DailyWorkout,
         context: ModelContext

@@ -1,3 +1,5 @@
+// Stores workout session information and completed exercises
+
 import Foundation
 import SwiftData
 
@@ -8,12 +10,14 @@ class WorkoutSession {
     var routineName: String
     var workoutName: String
 
+    // Defines the relationship and deletes dependent records with their parent
     @Relationship(
         deleteRule: .cascade,
         inverse: \CompletedExercise.session
     )
     var completedExercises: [CompletedExercise] = []
 
+    // Initializes the workout session with the supplied values
     init(
         date: Date = Date(),
         routineName: String,
@@ -25,6 +29,7 @@ class WorkoutSession {
         self.workoutName = workoutName
     }
 
+    // Counts completed exercises
     var completedCount: Int {
         completedExercises.count
     }

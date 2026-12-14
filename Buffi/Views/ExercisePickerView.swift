@@ -1,3 +1,5 @@
+// Lets users select an exercise to add to a workout
+
 import SwiftUI
 import SwiftData
 
@@ -5,6 +7,7 @@ struct ExercisePickerView: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query(sort: \ExerciseDefinition.name)
     private var exercises: [ExerciseDefinition]
 
@@ -14,6 +17,7 @@ struct ExercisePickerView: View {
     @State private var searchText = ""
     @State private var selectedFilter = "All"
 
+    // Builds the list of available exercise filters
     private var filters: [String] {
 
         ["All"] +
@@ -21,6 +25,7 @@ struct ExercisePickerView: View {
         ["Cardio"]
     }
 
+    // Filters the exercise library using the search text and selected category
     private var filteredExercises: [ExerciseDefinition] {
 
         exercises.filter { exercise in
@@ -56,6 +61,7 @@ struct ExercisePickerView: View {
         }
     }
 
+    // Builds the interface for exercise picker
     var body: some View {
 
         VStack(spacing: 12) {
@@ -140,6 +146,7 @@ struct ExercisePickerView: View {
         }
     }
 
+    // Displays the scrollable muscle group filter buttons
     private var filterBar: some View {
 
         ScrollView(.horizontal, showsIndicators: false) {

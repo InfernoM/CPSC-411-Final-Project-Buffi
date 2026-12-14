@@ -1,3 +1,5 @@
+// Lets users create a new custom workout routine
+
 import SwiftUI
 import SwiftData
 
@@ -5,6 +7,7 @@ struct CreateRoutineView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query private var routines: [WorkoutRoutine]
 
     @State private var name = ""
@@ -27,8 +30,10 @@ struct CreateRoutineView: View {
         "Advanced"
     ]
 
+    // Builds the interface for create routine
     var body: some View {
         Form {
+            // Groups the controls or information for routine information
             Section("Routine Information") {
                 TextField("Routine Name", text: $name)
 
@@ -40,6 +45,7 @@ struct CreateRoutineView: View {
                 .lineLimit(3...5)
             }
 
+            // Groups the controls or information for training preferences
             Section("Training Preferences") {
                 Picker("Goal", selection: $goal) {
                     ForEach(goals, id: \.self) { goal in
@@ -80,11 +86,13 @@ struct CreateRoutineView: View {
         }
     }
 
+    // Creates and saves a routine with seven workout days
     private func createRoutine() {
         let trimmedName = name.trimmingCharacters(
             in: .whitespacesAndNewlines
         )
 
+        // Checks that the required values are available before continuing
         guard !trimmedName.isEmpty else {
             return
         }
@@ -100,6 +108,7 @@ struct CreateRoutineView: View {
 
         modelContext.insert(routine)
 
+        // Processes each weekday to create the weekly schedule
         for weekday in 1...7 {
             let day = WorkoutDay(weekday: weekday)
 
@@ -107,10 +116,13 @@ struct CreateRoutineView: View {
             day.routine = routine
         }
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try modelContext.save()
             dismiss()
         } catch {
+            // Reverts unsaved changes after an error
             modelContext.rollback()
             showError = true
         }

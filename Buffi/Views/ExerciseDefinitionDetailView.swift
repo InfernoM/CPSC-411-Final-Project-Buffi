@@ -1,9 +1,12 @@
+// Displays exercise instructions and targeted muscle groups
+
 import SwiftUI
 
 struct ExerciseDefinitionDetailView: View {
 
     let exercise: ExerciseDefinition
 
+    // Builds the interface for exercise definition detail
     var body: some View {
 
         ScrollView {
@@ -50,6 +53,7 @@ struct ExerciseDefinitionDetailView: View {
 
     // MARK: - Exercise Header
 
+    // Displays the exercise name, category and equipment
     private var exerciseHeader: some View {
 
         VStack(alignment: .leading, spacing: 15) {
@@ -86,6 +90,7 @@ struct ExerciseDefinitionDetailView: View {
 
     // MARK: - Cardio Illustration
 
+    // Displays an illustration for a cardio exercise
     private var cardioIllustration: some View {
 
         VStack(spacing: 20) {
@@ -110,6 +115,7 @@ struct ExerciseDefinitionDetailView: View {
         )
     }
 
+    // Selects an icon based on the cardio activity
     private var cardioIcon: String {
 
         switch exercise.name {
@@ -136,6 +142,7 @@ struct ExerciseDefinitionDetailView: View {
 
     // MARK: - Muscle Section
 
+    // Lists the primary or secondary muscles targeted by an exercise
     private func muscleSection(
         title: String,
         muscles: [String],
@@ -185,6 +192,7 @@ struct ExerciseDefinitionDetailView: View {
 
     // MARK: - Instructions
 
+    // Displays instructions for performing the exercise
     private var instructionsSection: some View {
 
         VStack(alignment: .leading, spacing: 12) {

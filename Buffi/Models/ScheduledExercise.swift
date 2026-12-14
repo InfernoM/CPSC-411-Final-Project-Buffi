@@ -1,3 +1,5 @@
+// Stores the configuration of an exercise assigned to a workout
+
 import Foundation
 import SwiftData
 
@@ -17,6 +19,7 @@ class ScheduledExercise {
     var workoutDay: WorkoutDay?
     var dailyWorkout: DailyWorkout?
 
+    // Initializes the scheduled exercise with the supplied values
     init(
         exercise: ExerciseDefinition,
         sets: Int = 3,
@@ -40,6 +43,7 @@ class ScheduledExercise {
             originalScheduledExerciseID
     }
 
+    // Returns the original exercise ID when tracking a customized copy
     var trackingID: UUID {
         originalScheduledExerciseID ?? id
     }

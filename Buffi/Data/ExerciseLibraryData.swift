@@ -1,9 +1,12 @@
+// Defines and initializes the built-in exercise library
+
 import Foundation
 import SwiftData
 
 struct ExerciseLibraryData {
 
     @MainActor
+    // Adds missing built-in exercises to the database without duplicating names
     static func seedExercises(context: ModelContext) throws {
         let descriptor = FetchDescriptor<ExerciseDefinition>()
         let existingExercises = try context.fetch(descriptor)
@@ -14,6 +17,7 @@ struct ExerciseLibraryData {
 
         let exercises = makeExercises()
 
+        // Processes each item in the collection
         for exercise in exercises {
             let name = exercise.name.lowercased()
 
@@ -23,11 +27,14 @@ struct ExerciseLibraryData {
             }
         }
 
+        // Persists the changes to the database
         try context.save()
     }
 
+    // Creates the built-in strength and cardio exercise definitions
     private static func makeExercises() -> [ExerciseDefinition] {
         [
+            // Defines the built-in chest exercises
             // MARK: - Chest
 
             ExerciseDefinition(
@@ -75,6 +82,7 @@ struct ExerciseLibraryData {
                 imageName: "push_up"
             ),
 
+            // Defines the built-in back exercises
             // MARK: - Back
 
             ExerciseDefinition(
@@ -122,6 +130,7 @@ struct ExerciseLibraryData {
                 imageName: "dumbbell_row"
             ),
 
+            // Defines the built-in shoulders exercises
             // MARK: - Shoulders
 
             ExerciseDefinition(
@@ -168,6 +177,7 @@ struct ExerciseLibraryData {
                 imageName: "face_pull"
             ),
 
+            // Defines the built-in biceps exercises
             // MARK: - Biceps
 
             ExerciseDefinition(
@@ -205,6 +215,7 @@ struct ExerciseLibraryData {
                 imageName: "cable_bicep_curl"
             ),
 
+            // Defines the built-in triceps exercises
             // MARK: - Triceps
 
             ExerciseDefinition(
@@ -240,6 +251,7 @@ struct ExerciseLibraryData {
                 imageName: "tricep_dip"
             ),
 
+            // Defines the built-in forearms exercises
             // MARK: - Forearms
 
             ExerciseDefinition(
@@ -258,6 +270,7 @@ struct ExerciseLibraryData {
                 imageName: "reverse_wrist_curl"
             ),
 
+            // Defines the built-in quadriceps exercises
             // MARK: - Quadriceps
 
             ExerciseDefinition(
@@ -295,6 +308,7 @@ struct ExerciseLibraryData {
                 imageName: "bulgarian_split_squat"
             ),
 
+            // Defines the built-in hamstrings exercises
             // MARK: - Hamstrings
 
             ExerciseDefinition(
@@ -322,6 +336,7 @@ struct ExerciseLibraryData {
                 imageName: "lying_leg_curl"
             ),
 
+            // Defines the built-in glutes exercises
             // MARK: - Glutes
 
             ExerciseDefinition(
@@ -351,6 +366,7 @@ struct ExerciseLibraryData {
                 imageName: "walking_lunge"
             ),
 
+            // Defines the built-in calves exercises
             // MARK: - Calves
 
             ExerciseDefinition(
@@ -369,6 +385,7 @@ struct ExerciseLibraryData {
                 imageName: "seated_calf_raise"
             ),
 
+            // Defines the built-in abs exercises
             // MARK: - Abs
 
             ExerciseDefinition(
@@ -396,6 +413,7 @@ struct ExerciseLibraryData {
                 imageName: "cable_crunch"
             ),
 
+            // Defines the built-in cardio exercises
             // MARK: - Cardio
 
             ExerciseDefinition(

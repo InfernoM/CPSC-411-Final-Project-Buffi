@@ -1,3 +1,5 @@
+// Stores exercise library information and targeted muscles
+
 import Foundation
 import SwiftData
 
@@ -12,6 +14,7 @@ class ExerciseDefinition {
     var instructions: String
     var imageName: String
 
+    // Initializes the exercise definition with the supplied values
     init(
         name: String,
         primaryMuscles: [String] = [],
@@ -31,6 +34,7 @@ class ExerciseDefinition {
         self.imageName = imageName
     }
 
+    // Checks whether the exercise is a cardio activity
     var isCardio: Bool {
         category == "Cardio"
     }

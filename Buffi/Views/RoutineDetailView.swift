@@ -1,3 +1,5 @@
+// Displays and manages a saved routine and its weekly schedule
+
 import SwiftUI
 import SwiftData
 
@@ -5,6 +7,7 @@ struct RoutineDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query private var routines: [WorkoutRoutine]
 
     let routine: WorkoutRoutine
@@ -12,6 +15,7 @@ struct RoutineDetailView: View {
     @State private var showError = false
     @State private var showDeleteConfirmation = false
 
+    // Sorts the workout days from Monday through Sunday
     private var sortedDays: [WorkoutDay] {
         routine.days.sorted {
             (($0.weekday + 5) % 7) <
@@ -19,30 +23,35 @@ struct RoutineDetailView: View {
         }
     }
 
+    // Counts days with scheduled exercises
     private var workoutDays: Int {
         routine.days.filter {
             !$0.isRestDay
         }.count
     }
 
+    // Counts workout days that are not cardio-only days
     private var strengthDays: Int {
         routine.days.filter {
             !$0.isRestDay && !$0.isCardioDay
         }.count
     }
 
+    // Counts days containing only cardio exercises
     private var cardioDays: Int {
         routine.days.filter {
             $0.isCardioDay
         }.count
     }
 
+    // Counts the rest days in the routine
     private var restDays: Int {
         routine.days.filter {
             $0.isRestDay
         }.count
     }
 
+    // Builds the interface for routine detail
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -126,6 +135,7 @@ struct RoutineDetailView: View {
         }
     }
 
+    // Displays the routine description, goal and difficulty
     private var routineInformation: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(routine.name)
@@ -161,6 +171,7 @@ struct RoutineDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
+    // Displays summary counts for the week
     private var weeklySummary: some View {
         HStack(spacing: 10) {
             summaryCard(
@@ -186,6 +197,7 @@ struct RoutineDetailView: View {
         }
     }
 
+    // Displays a summary value with its label
     private func summaryCard(
         title: String,
         count: Int,
@@ -211,6 +223,7 @@ struct RoutineDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
+    // Displays the button for activating the routine
     private var activationButton: some View {
         Button {
             activateRoutine()
@@ -235,6 +248,7 @@ struct RoutineDetailView: View {
         .disabled(routine.isActive)
     }
 
+    // Displays a workout day and its scheduled exercises or summary
     private func dayCard(_ day: WorkoutDay) -> some View {
         HStack(spacing: 15) {
             Image(systemName:
@@ -291,7 +305,9 @@ struct RoutineDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
+    // Activates the selected routine and deactivates the others
     private func activateRoutine() {
+        // Processes each item in the collection
         for savedRoutine in routines {
             savedRoutine.isActive =
                 savedRoutine.id == routine.id
@@ -300,27 +316,36 @@ struct RoutineDetailView: View {
         saveChanges()
     }
 
+    // Deactivates the current routine and saves the change
     private func deactivateRoutine() {
         routine.isActive = false
         saveChanges()
     }
 
+    // Deletes the routine and returns to the previous screen
     private func deleteRoutine() {
         modelContext.delete(routine)
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try modelContext.save()
             dismiss()
         } catch {
+            // Reverts unsaved changes after an error
             modelContext.rollback()
             showError = true
         }
     }
 
+    // Saves changes to persistent storage and handles errors
     private func saveChanges() {
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try modelContext.save()
         } catch {
+            // Reverts unsaved changes after an error
             modelContext.rollback()
             showError = true
         }

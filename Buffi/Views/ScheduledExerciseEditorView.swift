@@ -1,3 +1,5 @@
+// Configures an exercise for a repeating or date-specific workout
+
 import SwiftUI
 import SwiftData
 
@@ -21,6 +23,7 @@ struct ScheduledExerciseEditorView: View {
     @State private var notes = ""
     @State private var showError = false
 
+    // Determines the day or date shown on the add exercise button
     private var targetName: String {
 
         if let dailyWorkout = dailyWorkout {
@@ -33,6 +36,7 @@ struct ScheduledExerciseEditorView: View {
         return day?.dayName ?? "Workout"
     }
 
+    // Returns exercises belonging to the workout being edited
     private var targetExercises: [ScheduledExercise] {
 
         if let dailyWorkout = dailyWorkout {
@@ -42,10 +46,12 @@ struct ScheduledExerciseEditorView: View {
         return day?.exercises ?? []
     }
 
+    // Builds the interface for scheduled exercise editor
     var body: some View {
 
         Form {
 
+            // Groups the controls or information for exercise
             Section("Exercise") {
 
                 Text(exercise?.name ?? "Unknown Exercise")
@@ -77,6 +83,7 @@ struct ScheduledExerciseEditorView: View {
 
             if let dailyWorkout = dailyWorkout {
 
+                // Groups the controls or information for selected date
                 Section("Selected Date") {
 
                     Label(
@@ -97,6 +104,7 @@ struct ScheduledExerciseEditorView: View {
 
             if exercise?.isCardio == true {
 
+                // Groups the controls or information for cardio configuration
                 Section("Cardio Configuration") {
 
                     Stepper(
@@ -108,6 +116,7 @@ struct ScheduledExerciseEditorView: View {
 
             } else {
 
+                // Groups the controls or information for strength configuration
                 Section("Strength Configuration") {
 
                     Stepper(
@@ -139,6 +148,7 @@ struct ScheduledExerciseEditorView: View {
                 }
             }
 
+            // Groups the controls or information for notes
             Section("Notes") {
 
                 TextField(
@@ -207,8 +217,10 @@ struct ScheduledExerciseEditorView: View {
 
     // MARK: - Save Exercise
 
+    // Validates and saves the exercise information
     private func saveExercise() {
 
+        // Checks that the required values are available before continuing
         guard let exercise = exercise,
               weight.isFinite,
               weight >= 0,
@@ -253,8 +265,10 @@ struct ScheduledExerciseEditorView: View {
             }
         }
 
+        // Attempts the operation and handles any errors
         do {
 
+            // Persists the changes to the database
             try modelContext.save()
 
             if let onSaved = onSaved {
@@ -268,6 +282,7 @@ struct ScheduledExerciseEditorView: View {
 
         } catch {
 
+            // Reverts unsaved changes after an error
             modelContext.rollback()
             showError = true
         }

@@ -1,9 +1,12 @@
+// Manages exercise completion and undo for individual dates
+
 import Foundation
 import SwiftData
 
 @MainActor
 struct WorkoutTrackingService {
 
+    // Finds completion records for an exercise on a specific date
     static func completedRecords(
         for scheduledExercise: ScheduledExercise,
         on date: Date,
@@ -16,6 +19,7 @@ struct WorkoutTrackingService {
             for: date
         )
 
+        // Checks that the required values are available before continuing
         guard let endOfDay = calendar.date(
             byAdding: .day,
             value: 1,
@@ -37,6 +41,7 @@ struct WorkoutTrackingService {
         return try context.fetch(descriptor)
     }
 
+    // Records an exercise as completed for the selected date
     static func completeExercise(
         _ scheduledExercise: ScheduledExercise,
         routine: WorkoutRoutine,
@@ -45,6 +50,7 @@ struct WorkoutTrackingService {
         context: ModelContext
     ) throws {
 
+        // Checks that the required values are available before continuing
         guard scheduledExercise.exercise != nil else {
             return
         }
@@ -81,10 +87,13 @@ struct WorkoutTrackingService {
 
         completedExercise.session = session
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try context.save()
 
         } catch {
+            // Reverts unsaved changes after an error
             context.rollback()
             throw error
         }
@@ -92,6 +101,7 @@ struct WorkoutTrackingService {
 
     // Compatibility with the original TodayView
 
+    // Records an exercise as completed for the selected date
     static func completeExercise(
         _ scheduledExercise: ScheduledExercise,
         routine: WorkoutRoutine,
@@ -109,6 +119,7 @@ struct WorkoutTrackingService {
         )
     }
 
+    // Removes completion records for an exercise on the selected date
     static func undoCompletion(
         _ scheduledExercise: ScheduledExercise,
         date: Date,
@@ -121,6 +132,7 @@ struct WorkoutTrackingService {
             context: context
         )
 
+        // Processes each item in the collection
         for record in records {
 
             if let session = record.session,
@@ -134,10 +146,13 @@ struct WorkoutTrackingService {
             }
         }
 
+        // Attempts the operation and handles any errors
         do {
+            // Persists the changes to the database
             try context.save()
 
         } catch {
+            // Reverts unsaved changes after an error
             context.rollback()
             throw error
         }

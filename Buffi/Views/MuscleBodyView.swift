@@ -1,3 +1,5 @@
+// Draws reusable front and back muscle diagrams
+
 import SwiftUI
 
 struct MuscleBodyView: View {
@@ -13,6 +15,7 @@ struct MuscleBodyView: View {
     var secondaryLabel: String = "Secondary"
     var otherLabel: String = "Other"
 
+    // Builds the interface for muscle body
     var body: some View {
         VStack(spacing: 20) {
 
@@ -59,6 +62,7 @@ struct MuscleBodyView: View {
 
     // MARK: - Body Diagram
 
+    // Draws the body outline and highlights its muscle regions
     private func bodyDiagram(
         isFront: Bool
     ) -> some View {
@@ -142,6 +146,7 @@ struct MuscleBodyView: View {
                 ? frontMuscles
                 : backMuscles
 
+            // Processes each item in the collection
             for region in regions {
 
                 let shape = polygon(region.points)
@@ -193,6 +198,7 @@ struct MuscleBodyView: View {
 
     // MARK: - Muscle Colors
 
+    // Chooses the highlight color for a muscle group
     private func muscleColor(
         _ muscle: String
     ) -> Color {
@@ -210,12 +216,14 @@ struct MuscleBodyView: View {
 
     // MARK: - Shape Helper
 
+    // Creates a closed drawing path from a list of points
     private func polygon(
         _ points: [(CGFloat, CGFloat)]
     ) -> Path {
 
         var path = Path()
 
+        // Checks that the required values are available before continuing
         guard let first = points.first else {
             return path
         }
@@ -227,6 +235,7 @@ struct MuscleBodyView: View {
             )
         )
 
+        // Processes each item in the collection
         for point in points.dropFirst() {
 
             path.addLine(
@@ -244,6 +253,7 @@ struct MuscleBodyView: View {
 
     // MARK: - Legend
 
+    // Displays a legend entry explaining a color or icon
     private func legendItem(
         title: String,
         color: Color
@@ -272,6 +282,7 @@ struct MuscleBodyView: View {
 
     // MARK: - Front Muscles
 
+    // Defines the muscle shapes on the front of the body
     private var frontMuscles: [MuscleRegion] {
 
         [
@@ -380,6 +391,7 @@ struct MuscleBodyView: View {
 
     // MARK: - Back Muscles
 
+    // Defines the muscle shapes on the back of the body
     private var backMuscles: [MuscleRegion] {
 
         [

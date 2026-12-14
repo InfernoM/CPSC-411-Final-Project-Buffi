@@ -1,6 +1,9 @@
+// Provides navigation for the original Buffi home screen
+
 import SwiftUI
 
 struct HomeView: View {
+    // Builds the interface for home
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -37,6 +40,7 @@ struct HomeView: View {
         }
     }
 
+    // Builds a navigation card for the original home screen
     private func menuCard(title: String, subtitle: String, icon: String) -> some View {
         HStack(spacing: 16) {
             Image(systemName: icon)

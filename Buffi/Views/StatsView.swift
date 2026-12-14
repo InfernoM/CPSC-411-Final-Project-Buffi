@@ -1,8 +1,11 @@
+// Displays weekly muscle coverage and workout history
+
 import SwiftUI
 import SwiftData
 
 struct StatsView: View {
 
+    // Retrieves saved records from SwiftData and keeps the view updated
     @Query(sort: \CompletedExercise.completedAt, order: .reverse)
     private var completedExercises: [CompletedExercise]
 
@@ -10,6 +13,7 @@ struct StatsView: View {
 
     // MARK: - Weekly Statistics
 
+    // Calculates muscle statistics for the selected week
     private var statistics: [MuscleStatistics] {
 
         MuscleStatisticsService.calculateStatistics(
@@ -18,6 +22,7 @@ struct StatsView: View {
         )
     }
 
+    // Retrieves completed exercises for the selected week
     private var weeklyExercises: [CompletedExercise] {
 
         MuscleStatisticsService.weeklyRecords(
@@ -26,6 +31,7 @@ struct StatsView: View {
         )
     }
 
+    // Counts muscle groups that reached their weekly goal
     private var completedMuscleGroups: Int {
 
         statistics.filter {
@@ -33,6 +39,7 @@ struct StatsView: View {
         }.count
     }
 
+    // Calculates the percentage of muscle groups meeting their goal
     private var coveragePercentage: Double {
 
         MuscleStatisticsService.coveragePercentage(
@@ -40,6 +47,7 @@ struct StatsView: View {
         )
     }
 
+    // Counts distinct days with completed exercises
     private var trainingDays: Int {
 
         MuscleStatisticsService.trainingDays(
@@ -47,6 +55,7 @@ struct StatsView: View {
         )
     }
 
+    // Adds up the relevant strength training sets
     private var totalSets: Int {
 
         MuscleStatisticsService.totalSets(
@@ -54,6 +63,7 @@ struct StatsView: View {
         )
     }
 
+    // Adds up the duration of completed cardio exercises
     private var cardioMinutes: Int {
 
         MuscleStatisticsService.cardioMinutes(
@@ -61,6 +71,7 @@ struct StatsView: View {
         )
     }
 
+    // Checks whether the selected date is in the current week
     private var isCurrentWeek: Bool {
 
         MuscleStatisticsService.calendar.isDate(
@@ -70,6 +81,7 @@ struct StatsView: View {
         )
     }
 
+    // Collects muscles that have reached their weekly goal
     private var goalMetMuscles: [String] {
 
         statistics
@@ -77,6 +89,7 @@ struct StatsView: View {
             .map { $0.muscle.rawValue }
     }
 
+    // Collects muscles trained directly but not yet meeting their goal
     private var partialMuscles: [String] {
 
         statistics
@@ -88,6 +101,7 @@ struct StatsView: View {
 
     // MARK: - Main View
 
+    // Builds the interface for stats
     var body: some View {
 
         ScrollView {
@@ -135,6 +149,7 @@ struct StatsView: View {
 
     // MARK: - Week Selector
 
+    // Displays controls for browsing weekly statistics
     private var weekSelector: some View {
 
         HStack {
@@ -206,8 +221,10 @@ struct StatsView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
+    // Moves the selected date by the requested number of weeks
     private func changeWeek(by amount: Int) {
 
+        // Checks that the required values are available before continuing
         guard let newDate =
             MuscleStatisticsService.calendar.date(
                 byAdding: .weekOfYear,
@@ -228,6 +245,7 @@ struct StatsView: View {
 
     // MARK: - Coverage Card
 
+    // Displays the percentage of muscle groups meeting their goal
     private var coverageCard: some View {
 
         VStack(alignment: .leading, spacing: 20) {
@@ -301,6 +319,7 @@ struct StatsView: View {
 
     // MARK: - Weekly Summary
 
+    // Displays summary counts for the week
     private var weeklySummary: some View {
 
         VStack(spacing: 12) {
@@ -341,6 +360,7 @@ struct StatsView: View {
         }
     }
 
+    // Displays a summary value with its label
     private func summaryCard(
         title: String,
         value: String,
@@ -370,6 +390,7 @@ struct StatsView: View {
 
     // MARK: - Muscle Heat Map
 
+    // Displays a body map colored by weekly muscle coverage
     private var muscleHeatMap: some View {
 
         VStack(alignment: .leading, spacing: 12) {
@@ -397,6 +418,7 @@ struct StatsView: View {
 
     // MARK: - Muscle Row
 
+    // Displays the training progress for a muscle group
     private func muscleRow(
         _ muscle: MuscleStatistics
     ) -> some View {
@@ -469,6 +491,7 @@ struct StatsView: View {
 
     // MARK: - Workout History
 
+    // Opens the workout history for the selected week
     private var historyButton: some View {
 
         NavigationLink {

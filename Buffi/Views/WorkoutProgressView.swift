@@ -1,3 +1,5 @@
+// Displays the completion progress of a workout
+
 import SwiftUI
 
 struct WorkoutProgressView: View {
@@ -5,6 +7,7 @@ struct WorkoutProgressView: View {
     let completed: Int
     let total: Int
 
+    // Calculates the fraction of the goal that has been completed
     private var progress: Double {
         guard total > 0 else {
             return 0
@@ -13,10 +16,12 @@ struct WorkoutProgressView: View {
         return Double(completed) / Double(total)
     }
 
+    // Converts workout progress into a rounded percentage
     private var percentage: Int {
         Int((progress * 100).rounded())
     }
 
+    // Builds the interface for workout progress
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
 

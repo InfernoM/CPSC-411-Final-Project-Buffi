@@ -1,3 +1,5 @@
+// Stores a workout routine and its associated days
+
 import Foundation
 import SwiftData
 
@@ -12,12 +14,14 @@ class WorkoutRoutine {
     var isActive: Bool
     var createdAt: Date
 
+    // Defines the relationship and deletes dependent records with their parent
     @Relationship(
         deleteRule: .cascade,
         inverse: \WorkoutDay.routine
     )
     var days: [WorkoutDay] = []
 
+    // Initializes the workout routine with the supplied values
     init(
         name: String,
         routineDescription: String = "",

@@ -1,3 +1,5 @@
+// Stores an exercise from the original exercise logging system
+
 import Foundation
 import SwiftData
 
@@ -9,6 +11,7 @@ class Exercise {
     var muscleGroups: [String]
     var date: Date
 
+    // Initializes the exercise with the supplied values
     init(name: String, duration: Int,
          muscleGroups: [String], date: Date) {
         self.id = UUID()
