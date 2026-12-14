@@ -277,18 +277,9 @@ struct TodayView: View {
             Text("\(day.exercises.count) exercises scheduled")
                 .foregroundStyle(.secondary)
 
-            if isToday {
-
-                Text("Swipe left on an exercise to mark it as done.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-            } else {
-
-                Text("Workout Preview")
-                    .font(.caption)
-                    .foregroundStyle(.blue)
-            }
+            Text("Swipe left on an exercise to mark it as done.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -340,79 +331,73 @@ struct TodayView: View {
             allowsFullSwipe: false
         ) {
 
-            if isToday {
+            if isCompleted {
 
-                if isCompleted {
+                Button {
 
-                    Button {
+                    undoExercise(scheduled)
 
-                        undoExercise(scheduled)
+                } label: {
 
-                    } label: {
-
-                        Label(
-                            "Undo",
-                            systemImage: "arrow.uturn.backward"
-                        )
-                    }
-                    .tint(.orange)
-
-                } else if scheduled.exercise != nil {
-
-                    Button {
-
-                        completeExercise(
-                            scheduled,
-                            routine: routine,
-                            day: day
-                        )
-
-                    } label: {
-
-                        Label(
-                            "Done",
-                            systemImage: "checkmark"
-                        )
-                    }
-                    .tint(.green)
+                    Label(
+                        "Undo",
+                        systemImage: "arrow.uturn.backward"
+                    )
                 }
+                .tint(.orange)
+
+            } else if scheduled.exercise != nil {
+
+                Button {
+
+                    completeExercise(
+                        scheduled,
+                        routine: routine,
+                        day: day
+                    )
+
+                } label: {
+
+                    Label(
+                        "Done",
+                        systemImage: "checkmark"
+                    )
+                }
+                .tint(.green)
             }
         }
         .contextMenu {
 
-            if isToday {
+            if isCompleted {
 
-                if isCompleted {
+                Button {
 
-                    Button {
+                    undoExercise(scheduled)
 
-                        undoExercise(scheduled)
+                } label: {
 
-                    } label: {
+                    Label(
+                        "Undo Completion",
+                        systemImage: "arrow.uturn.backward"
+                    )
+                }
 
-                        Label(
-                            "Undo Completion",
-                            systemImage: "arrow.uturn.backward"
-                        )
-                    }
+            } else if scheduled.exercise != nil {
 
-                } else if scheduled.exercise != nil {
+                Button {
 
-                    Button {
+                    completeExercise(
+                        scheduled,
+                        routine: routine,
+                        day: day
+                    )
 
-                        completeExercise(
-                            scheduled,
-                            routine: routine,
-                            day: day
-                        )
+                } label: {
 
-                    } label: {
-
-                        Label(
-                            "Mark as Done",
-                            systemImage: "checkmark.circle"
-                        )
-                    }
+                    Label(
+                        "Mark as Done",
+                        systemImage: "checkmark.circle"
+                    )
                 }
             }
         }

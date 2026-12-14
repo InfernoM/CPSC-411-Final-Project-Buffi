@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct WeeklyCalendarView: View {
+
     let routine: WorkoutRoutine
+
     @Binding var selectedDate: Date
 
     private var calendar: Calendar {
@@ -11,9 +13,10 @@ struct WeeklyCalendarView: View {
     }
 
     private var weekDates: [Date] {
+
         guard let startOfWeek = calendar.dateInterval(
             of: .weekOfYear,
-            for: Date()
+            for: selectedDate
         )?.start else {
             return []
         }
@@ -27,10 +30,86 @@ struct WeeklyCalendarView: View {
         }
     }
 
+    private var weekLabel: String {
+
+        guard let first = weekDates.first,
+              let last = weekDates.last else {
+            return ""
+        }
+
+        let start = first.formatted(
+            .dateTime.month(.abbreviated).day()
+        )
+
+        let end = last.formatted(
+            .dateTime.month(.abbreviated).day().year()
+        )
+
+        return "\(start) – \(end)"
+    }
+
+    private var isCurrentWeek: Bool {
+        calendar.isDate(
+            selectedDate,
+            equalTo: Date(),
+            toGranularity: .weekOfYear
+        )
+    }
+
     var body: some View {
-        HStack(spacing: 5) {
-            ForEach(weekDates, id: \.self) { date in
-                dayButton(date)
+
+        VStack(spacing: 12) {
+
+            HStack {
+
+                Button {
+                    changeWeek(by: -1)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.headline)
+                        .foregroundStyle(.blue)
+                        .padding(8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Previous week")
+
+                Spacer()
+
+                VStack(spacing: 4) {
+
+                    Text(
+                        isCurrentWeek
+                            ? "This Week"
+                            : weekLabel
+                    )
+                    .font(.headline)
+
+                    if isCurrentWeek {
+                        Text(weekLabel)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer()
+
+                Button {
+                    changeWeek(by: 1)
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.headline)
+                        .foregroundStyle(.blue)
+                        .padding(8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Next week")
+            }
+
+            HStack(spacing: 5) {
+
+                ForEach(weekDates, id: \.self) { date in
+                    dayButton(date)
+                }
             }
         }
         .padding(10)
@@ -38,7 +117,23 @@ struct WeeklyCalendarView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
+    private func changeWeek(by amount: Int) {
+
+        guard let newDate = calendar.date(
+            byAdding: .weekOfYear,
+            value: amount,
+            to: selectedDate
+        ) else {
+            return
+        }
+
+        withAnimation(.easeInOut(duration: 0.2)) {
+            selectedDate = newDate
+        }
+    }
+
     private func dayButton(_ date: Date) -> some View {
+
         let isSelected = calendar.isDate(
             date,
             inSameDayAs: selectedDate
@@ -56,16 +151,24 @@ struct WeeklyCalendarView: View {
         }
 
         return Button {
+
             withAnimation(.easeInOut(duration: 0.2)) {
                 selectedDate = date
             }
+
         } label: {
+
             VStack(spacing: 8) {
-                Text(date.formatted(.dateTime.weekday(.abbreviated)))
-                    .font(.caption2)
-                    .foregroundStyle(
-                        isSelected ? Color.white : Color.secondary
+
+                Text(
+                    date.formatted(
+                        .dateTime.weekday(.abbreviated)
                     )
+                )
+                .font(.caption2)
+                .foregroundStyle(
+                    isSelected ? Color.white : Color.secondary
+                )
 
                 Text("\(calendar.component(.day, from: date))")
                     .font(.system(size: 18, weight: .semibold))
@@ -74,7 +177,9 @@ struct WeeklyCalendarView: View {
                 Image(systemName: dayIcon(workoutDay))
                     .font(.system(size: 12))
                     .foregroundStyle(
-                        isSelected ? Color.white : dayColor(workoutDay)
+                        isSelected
+                            ? Color.white
+                            : dayColor(workoutDay)
                     )
             }
             .frame(maxWidth: .infinity)
@@ -82,7 +187,9 @@ struct WeeklyCalendarView: View {
             .background(
                 isSelected ? Color.blue : Color.clear
             )
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(
+                RoundedRectangle(cornerRadius: 12)
+            )
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(
@@ -95,6 +202,7 @@ struct WeeklyCalendarView: View {
     }
 
     private func dayIcon(_ day: WorkoutDay?) -> String {
+
         guard let day = day, !day.isRestDay else {
             return "moon.fill"
         }
@@ -105,6 +213,7 @@ struct WeeklyCalendarView: View {
     }
 
     private func dayColor(_ day: WorkoutDay?) -> Color {
+
         guard let day = day, !day.isRestDay else {
             return .gray
         }

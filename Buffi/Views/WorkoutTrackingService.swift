@@ -11,14 +11,15 @@ struct WorkoutTrackingService {
     ) throws -> [CompletedExercise] {
 
         let calendar = Calendar.current
-
         let startOfDay = calendar.startOfDay(for: date)
 
-        let endOfDay = calendar.date(
+        guard let endOfDay = calendar.date(
             byAdding: .day,
             value: 1,
             to: startOfDay
-        )!
+        ) else {
+            return []
+        }
 
         let scheduledID = scheduledExercise.id
 
@@ -41,16 +42,10 @@ struct WorkoutTrackingService {
         context: ModelContext
     ) throws {
 
-        // Only allow completion for today's workout.
-        guard Calendar.current.isDateInToday(date) else {
-            return
-        }
-
         guard scheduledExercise.exercise != nil else {
             return
         }
 
-        // Prevent duplicate completion records.
         let existingRecords = try completedRecords(
             for: scheduledExercise,
             on: date,
@@ -61,19 +56,21 @@ struct WorkoutTrackingService {
             return
         }
 
-        // Create a session for this completion.
+        let completionDate = Calendar.current.isDateInToday(date)
+            ? Date()
+            : date
+
         let session = WorkoutSession(
-            date: date,
+            date: completionDate,
             routineName: routine.name,
             workoutName: day.displayName
         )
 
         context.insert(session)
 
-        // Store a snapshot of the completed exercise.
         let completedExercise = CompletedExercise(
             scheduledExercise: scheduledExercise,
-            completedAt: Date()
+            completedAt: completionDate
         )
 
         context.insert(completedExercise)
@@ -94,10 +91,6 @@ struct WorkoutTrackingService {
         context: ModelContext
     ) throws {
 
-        guard Calendar.current.isDateInToday(date) else {
-            return
-        }
-
         let records = try completedRecords(
             for: scheduledExercise,
             on: date,
@@ -112,6 +105,7 @@ struct WorkoutTrackingService {
                 context.delete(session)
 
             } else {
+
                 context.delete(record)
             }
         }

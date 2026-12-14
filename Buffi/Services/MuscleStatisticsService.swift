@@ -35,9 +35,12 @@ struct MuscleStatisticsService {
             return []
         }
 
+        let today = calendar.startOfDay(for: Date())
+
         return records.filter {
             $0.completedAt >= interval.start &&
-            $0.completedAt < interval.end
+            $0.completedAt < interval.end &&
+            calendar.startOfDay(for: $0.completedAt) <= today
         }
     }
 
