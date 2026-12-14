@@ -1,4 +1,6 @@
 
+# OUTDATED
+
 # Buffi - A Fitness Activity Tracker
 
 ## Project Description
