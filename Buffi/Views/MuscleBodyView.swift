@@ -5,6 +5,14 @@ struct MuscleBodyView: View {
     let primaryMuscles: [String]
     let secondaryMuscles: [String]
 
+    var primaryColor: Color = .red
+    var secondaryColor: Color = .orange
+    var otherColor: Color = Color(white: 0.48)
+
+    var primaryLabel: String = "Primary"
+    var secondaryLabel: String = "Secondary"
+    var otherLabel: String = "Other"
+
     var body: some View {
         VStack(spacing: 20) {
 
@@ -29,18 +37,18 @@ struct MuscleBodyView: View {
 
             HStack(spacing: 15) {
                 legendItem(
-                    title: "Primary",
-                    color: .red
+                    title: primaryLabel,
+                    color: primaryColor
                 )
 
                 legendItem(
-                    title: "Secondary",
-                    color: .orange
+                    title: secondaryLabel,
+                    color: secondaryColor
                 )
 
                 legendItem(
-                    title: "Other",
-                    color: .gray
+                    title: otherLabel,
+                    color: otherColor
                 )
             }
         }
@@ -190,14 +198,14 @@ struct MuscleBodyView: View {
     ) -> Color {
 
         if primaryMuscles.contains(muscle) {
-            return .red
+            return primaryColor
         }
 
         if secondaryMuscles.contains(muscle) {
-            return .orange
+            return secondaryColor
         }
 
-        return Color(white: 0.48)
+        return otherColor
     }
 
     // MARK: - Shape Helper
