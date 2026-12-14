@@ -1,36 +1,30 @@
 import SwiftUI
-import UIKit
 
 struct ExerciseDefinitionDetailView: View {
 
     let exercise: ExerciseDefinition
 
     var body: some View {
+
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
 
-                exerciseImage
+                exerciseHeader
 
-                Text(exercise.name)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
+                if exercise.isCardio {
 
-                HStack {
-                    Label(
-                        exercise.category,
-                        systemImage: exercise.isCardio
-                            ? "figure.run"
-                            : "dumbbell.fill"
+                    cardioIllustration
+
+                } else {
+
+                    Text("Targeted Muscles")
+                        .font(.title2)
+                        .fontWeight(.bold)
+
+                    MuscleBodyView(
+                        primaryMuscles: exercise.primaryMuscles,
+                        secondaryMuscles: exercise.secondaryMuscles
                     )
-
-                    Spacer()
-
-                    Text(exercise.equipment)
-                }
-                .font(.subheadline)
-                .foregroundStyle(.blue)
-
-                if !exercise.isCardio {
 
                     muscleSection(
                         title: "Primary Muscles",
@@ -45,20 +39,7 @@ struct ExerciseDefinitionDetailView: View {
                     )
                 }
 
-                VStack(alignment: .leading, spacing: 12) {
-
-                    Text("Instructions")
-                        .font(.title2)
-                        .fontWeight(.bold)
-
-                    Text(exercise.instructions)
-                        .foregroundStyle(.secondary)
-                        .lineSpacing(5)
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(white: 0.10))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                instructionsSection
             }
             .padding()
         }
@@ -67,36 +48,93 @@ struct ExerciseDefinitionDetailView: View {
         .background(Color.black.ignoresSafeArea())
     }
 
-    private var exerciseImage: some View {
-        VStack(spacing: 15) {
+    // MARK: - Exercise Header
 
-            if !exercise.imageName.isEmpty,
-               UIImage(named: exercise.imageName) != nil {
+    private var exerciseHeader: some View {
 
-                Image(exercise.imageName)
-                    .resizable()
-                    .scaledToFit()
+        VStack(alignment: .leading, spacing: 15) {
 
-            } else {
+            Text(exercise.name)
+                .font(.largeTitle)
+                .fontWeight(.bold)
 
-                Image(systemName:
-                    exercise.isCardio
+            Label(
+                exercise.category,
+                systemImage: exercise.isCardio
                     ? "figure.run"
                     : "dumbbell.fill"
-                )
-                .font(.system(size: 75))
-                .foregroundStyle(.blue)
+            )
+            .font(.subheadline)
+            .foregroundStyle(
+                exercise.isCardio
+                    ? Color.orange
+                    : Color.blue
+            )
 
-                Text("Exercise Illustration")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Label(
+                exercise.equipment,
+                systemImage: "wrench.and.screwdriver"
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 240)
-        .background(Color(white: 0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .frame(
+            maxWidth: .infinity,
+            alignment: .leading
+        )
     }
+
+    // MARK: - Cardio Illustration
+
+    private var cardioIllustration: some View {
+
+        VStack(spacing: 20) {
+
+            Image(systemName: cardioIcon)
+                .font(.system(size: 85))
+                .foregroundStyle(.orange)
+
+            Text("Cardiovascular Exercise")
+                .font(.headline)
+
+            Text("Improves cardiovascular fitness and endurance.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(30)
+        .frame(maxWidth: .infinity)
+        .background(Color(white: 0.10))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 20)
+        )
+    }
+
+    private var cardioIcon: String {
+
+        switch exercise.name {
+
+        case "Treadmill":
+            return "figure.run"
+
+        case "Stationary Bike":
+            return "figure.indoor.cycle"
+
+        case "Stair Climber":
+            return "figure.stairs"
+
+        case "Elliptical":
+            return "figure.elliptical"
+
+        case "Jump Rope":
+            return "figure.jumprope"
+
+        default:
+            return "heart.fill"
+        }
+    }
+
+    // MARK: - Muscle Section
 
     private func muscleSection(
         title: String,
@@ -111,16 +149,22 @@ struct ExerciseDefinitionDetailView: View {
                 .fontWeight(.bold)
 
             if muscles.isEmpty {
+
                 Text("None")
                     .foregroundStyle(.secondary)
+
             } else {
+
                 ForEach(muscles, id: \.self) { muscle in
 
-                    HStack {
+                    HStack(spacing: 12) {
 
                         Circle()
                             .fill(color)
-                            .frame(width: 10, height: 10)
+                            .frame(
+                                width: 12,
+                                height: 12
+                            )
 
                         Text(muscle)
                             .fontWeight(.medium)
@@ -129,9 +173,41 @@ struct ExerciseDefinitionDetailView: View {
                     }
                     .padding()
                     .background(Color(white: 0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .clipShape(
+                        RoundedRectangle(
+                            cornerRadius: 12
+                        )
+                    )
                 }
             }
         }
+    }
+
+    // MARK: - Instructions
+
+    private var instructionsSection: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Label(
+                "Instructions",
+                systemImage: "info.circle.fill"
+            )
+            .font(.title2)
+            .fontWeight(.bold)
+
+            Text(exercise.instructions)
+                .foregroundStyle(.secondary)
+                .lineSpacing(5)
+        }
+        .padding()
+        .frame(
+            maxWidth: .infinity,
+            alignment: .leading
+        )
+        .background(Color(white: 0.10))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 16)
+        )
     }
 }
