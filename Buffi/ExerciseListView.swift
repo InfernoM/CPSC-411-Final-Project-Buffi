@@ -1,15 +1,25 @@
 import SwiftUI
+import SwiftData
 
 struct ExerciseListView: View {
-    @EnvironmentObject private var store: ExerciseStore
+    @Query(sort: \Exercise.date, order: .reverse)
+    private var exercises: [Exercise]
+
+    private var todaysExercises: [Exercise] {
+        exercises.filter {
+            Calendar.current.isDateInToday($0.date)
+        }
+    }
 
     var body: some View {
-        List(store.getTodaysExercises()) { exercise in
+        List(todaysExercises) { exercise in
             NavigationLink {
                 ExerciseDetailView(exercise: exercise)
             } label: {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(exercise.name).foregroundStyle(.white)
+                    Text(exercise.name)
+                        .foregroundStyle(.white)
+
                     Text("\(exercise.muscleGroups.joined(separator: ", ")) • \(exercise.duration) min")
                         .font(.subheadline)
                         .foregroundStyle(.gray)
@@ -24,5 +34,14 @@ struct ExerciseListView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Today's Exercises")
         .navigationBarTitleDisplayMode(.large)
+        .overlay {
+            if todaysExercises.isEmpty {
+                ContentUnavailableView(
+                    "No Exercises Today",
+                    systemImage: "dumbbell",
+                    description: Text("Add an exercise to get started.")
+                )
+            }
+        }
     }
 }

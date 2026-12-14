@@ -1,13 +1,16 @@
 import SwiftUI
+import SwiftData
 
 struct AddEditExerciseView: View {
-    @EnvironmentObject private var store: ExerciseStore
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+
     @State private var name = ""
     @State private var duration = ""
     @State private var muscleGroups = ""
     @State private var showInvalidInput = false
     @State private var showSaved = false
+    @State private var showSaveError = false
     @State private var savedName = ""
 
     var body: some View {
@@ -15,11 +18,14 @@ struct AddEditExerciseView: View {
             VStack(spacing: 20) {
                 TextField("Exercise Name", text: $name)
                     .modifier(ExerciseFieldStyle())
+
                 TextField("Duration (minutes)", text: $duration)
                     .keyboardType(.numberPad)
                     .modifier(ExerciseFieldStyle())
+
                 TextField("Muscle Groups (comma separated)", text: $muscleGroups)
                     .modifier(ExerciseFieldStyle())
+
                 Button(action: saveExercise) {
                     Text("Save Exercise")
                         .font(.system(size: 18, weight: .semibold))
@@ -35,30 +41,60 @@ struct AddEditExerciseView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Add Exercise")
         .navigationBarTitleDisplayMode(.large)
+
         .alert("Invalid Input", isPresented: $showInvalidInput) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Please enter an exercise name, a valid duration, and at least one muscle group.")
         }
+
         .alert("Exercise Saved", isPresented: $showSaved) {
-            Button("OK") { dismiss() }
+            Button("OK") {
+                dismiss()
+            }
         } message: {
             Text("\(savedName) has been added to today's exercises.")
+        }
+
+        .alert("Save Failed", isPresented: $showSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("The exercise could not be saved. Please try again.")
         }
     }
 
     private func saveExercise() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+
         let groups = muscleGroups.split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-        guard !trimmedName.isEmpty, let minutes = Int(duration), minutes > 0, !groups.isEmpty else {
+
+        guard !trimmedName.isEmpty,
+              let minutes = Int(duration),
+              minutes > 0,
+              !groups.isEmpty else {
             showInvalidInput = true
             return
         }
-        store.addExercise(Exercise(name: trimmedName, duration: minutes, muscleGroups: groups, date: Date()))
-        savedName = trimmedName
-        showSaved = true
+
+        let exercise = Exercise(
+            name: trimmedName,
+            duration: minutes,
+            muscleGroups: groups,
+            date: Date()
+        )
+
+        modelContext.insert(exercise)
+
+        do {
+            try modelContext.save()
+            savedName = trimmedName
+            showSaved = true
+        } catch {
+            modelContext.delete(exercise)
+            showSaveError = true
+        }
     }
 }
 
