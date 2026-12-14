@@ -1,0 +1,73 @@
+import SwiftUI
+
+struct AddEditExerciseView: View {
+    @EnvironmentObject private var store: ExerciseStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var duration = ""
+    @State private var muscleGroups = ""
+    @State private var showInvalidInput = false
+    @State private var showSaved = false
+    @State private var savedName = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                TextField("Exercise Name", text: $name)
+                    .modifier(ExerciseFieldStyle())
+                TextField("Duration (minutes)", text: $duration)
+                    .keyboardType(.numberPad)
+                    .modifier(ExerciseFieldStyle())
+                TextField("Muscle Groups (comma separated)", text: $muscleGroups)
+                    .modifier(ExerciseFieldStyle())
+                Button(action: saveExercise) {
+                    Text("Save Exercise")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Color.blue, in: RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 30)
+        }
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle("Add Exercise")
+        .navigationBarTitleDisplayMode(.large)
+        .alert("Invalid Input", isPresented: $showInvalidInput) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Please enter an exercise name, a valid duration, and at least one muscle group.")
+        }
+        .alert("Exercise Saved", isPresented: $showSaved) {
+            Button("OK") { dismiss() }
+        } message: {
+            Text("\(savedName) has been added to today's exercises.")
+        }
+    }
+
+    private func saveExercise() {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let groups = muscleGroups.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard !trimmedName.isEmpty, let minutes = Int(duration), minutes > 0, !groups.isEmpty else {
+            showInvalidInput = true
+            return
+        }
+        store.addExercise(Exercise(name: trimmedName, duration: minutes, muscleGroups: groups, date: Date()))
+        savedName = trimmedName
+        showSaved = true
+    }
+}
+
+private struct ExerciseFieldStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 12)
+            .frame(minHeight: 50)
+            .background(Color(white: 0.12), in: RoundedRectangle(cornerRadius: 6))
+            .foregroundStyle(.white)
+    }
+}
