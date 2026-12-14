@@ -8,10 +8,11 @@ struct TodayView: View {
     @Binding var selectedTab: Int
 
     @Query private var routines: [WorkoutRoutine]
-
     @Query private var completedExercises: [CompletedExercise]
+    @Query private var dailyWorkouts: [DailyWorkout]
 
     @State private var selectedDate = Date()
+    @State private var editingWorkout: DailyWorkout?
     @State private var showError = false
 
     // MARK: - Workout Information
@@ -32,16 +33,66 @@ struct TodayView: View {
         }
     }
 
+    private var customizedWorkout: DailyWorkout? {
+
+        guard let routine = activeRoutine else {
+            return nil
+        }
+
+        return dailyWorkouts.first {
+            $0.routineID == routine.id &&
+            Calendar.current.isDate(
+                $0.date,
+                inSameDayAs: selectedDate
+            )
+        }
+    }
+
+    private var selectedExercises: [ScheduledExercise] {
+
+        let exercises =
+            customizedWorkout?.exercises ??
+            selectedDay?.exercises ??
+            []
+
+        return exercises.sorted {
+            $0.order < $1.order
+        }
+    }
+
+    private var workoutName: String {
+
+        if selectedExercises.isEmpty {
+            return "Rest Day"
+        }
+
+        if selectedExercises.allSatisfy({
+            $0.exercise?.isCardio == true
+        }) {
+            return "Cardio Day"
+        }
+
+        let name =
+            customizedWorkout?.name ??
+            selectedDay?.name ??
+            ""
+
+        return name.isEmpty || name == "Rest Day"
+            || name == "Cardio Day"
+            ? "Workout Day"
+            : name
+    }
+
     private var isToday: Bool {
         Calendar.current.isDateInToday(selectedDate)
     }
 
+    // MARK: - Completion Tracking
+
     private var completedIDs: Set<UUID> {
 
-        let calendar = Calendar.current
-
         let records = completedExercises.filter {
-            calendar.isDate(
+            Calendar.current.isDate(
                 $0.completedAt,
                 inSameDayAs: selectedDate
             )
@@ -54,25 +105,25 @@ struct TodayView: View {
 
     private var completedCount: Int {
 
-        guard let day = selectedDay else {
-            return 0
-        }
-
-        return day.exercises.filter {
-            completedIDs.contains($0.id)
+        selectedExercises.filter {
+            completedIDs.contains($0.trackingID)
         }.count
     }
 
     private var totalExercises: Int {
-        selectedDay?.exercises.count ?? 0
+        selectedExercises.count
     }
 
     private var workoutComplete: Bool {
+
         totalExercises > 0 &&
         completedCount == totalExercises
     }
 
-    private var nextWorkout: (date: Date, day: WorkoutDay)? {
+    // MARK: - Next Workout
+
+    private var nextWorkout:
+        (date: Date, name: String, count: Int)? {
 
         guard let routine = activeRoutine else {
             return nil
@@ -80,7 +131,7 @@ struct TodayView: View {
 
         let calendar = Calendar.current
 
-        for offset in 1...7 {
+        for offset in 1...14 {
 
             guard let date = calendar.date(
                 byAdding: .day,
@@ -90,15 +141,45 @@ struct TodayView: View {
                 continue
             }
 
+            // Check for a customized workout first.
+
+            if let custom = dailyWorkouts.first(where: {
+                $0.routineID == routine.id &&
+                calendar.isDate(
+                    $0.date,
+                    inSameDayAs: date
+                )
+            }) {
+
+                if !custom.exercises.isEmpty {
+
+                    return (
+                        date,
+                        custom.displayName,
+                        custom.exercises.count
+                    )
+                }
+
+                continue
+            }
+
+            // Otherwise use the repeating routine.
+
             let weekday = calendar.component(
                 .weekday,
                 from: date
             )
 
             if let day = routine.days.first(where: {
-                $0.weekday == weekday && !$0.isRestDay
+                $0.weekday == weekday &&
+                !$0.isRestDay
             }) {
-                return (date, day)
+
+                return (
+                    date,
+                    day.displayName,
+                    day.exercises.count
+                )
             }
         }
 
@@ -128,11 +209,24 @@ struct TodayView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
-                if let day = selectedDay, !day.isRestDay {
+                workoutHeader
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
 
-                    workoutHeader(day)
+                if customizedWorkout != nil {
+
+                    customizationLabel
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+                }
+
+                if selectedExercises.isEmpty {
+
+                    restDayView
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+
+                } else {
 
                     WorkoutProgressView(
                         completed: completedCount,
@@ -141,14 +235,11 @@ struct TodayView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
-                    ForEach(day.exercises.sorted {
-                        $0.order < $1.order
-                    }) { scheduled in
+                    ForEach(selectedExercises) { scheduled in
 
                         exerciseListRow(
                             scheduled: scheduled,
-                            routine: routine,
-                            day: day
+                            routine: routine
                         )
                     }
 
@@ -158,12 +249,6 @@ struct TodayView: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     }
-
-                } else {
-
-                    restDayView
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                 }
 
             } else {
@@ -177,17 +262,31 @@ struct TodayView: View {
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Buffi")
+
+        .sheet(item: $editingWorkout) { workout in
+
+            NavigationStack {
+
+                DailyWorkoutEditorView(
+                    workout: workout
+                )
+            }
+        }
+
         .alert(
             "Unable to Update Workout",
             isPresented: $showError
         ) {
+
             Button("OK", role: .cancel) {}
+
         } message: {
+
             Text("Your workout could not be updated. Please try again.")
         }
     }
 
-    // MARK: - Active Routine Header
+    // MARK: - Routine Header
 
     private func routineHeader(
         _ routine: WorkoutRoutine
@@ -209,7 +308,9 @@ struct TodayView: View {
             Spacer()
 
             Button {
+
                 selectedTab = 1
+
             } label: {
 
                 Image(systemName: "calendar")
@@ -233,7 +334,9 @@ struct TodayView: View {
 
             Text(
                 selectedDate.formatted(
-                    .dateTime.weekday(.wide).month(.wide).day()
+                    .dateTime.weekday(.wide)
+                        .month(.wide)
+                        .day()
                 )
             )
             .foregroundStyle(.secondary)
@@ -250,6 +353,7 @@ struct TodayView: View {
             } else {
 
                 Button("Back to Today") {
+
                     withAnimation {
                         selectedDate = Date()
                     }
@@ -264,35 +368,90 @@ struct TodayView: View {
 
     // MARK: - Workout Header
 
-    private func workoutHeader(
-        _ day: WorkoutDay
-    ) -> some View {
+    private var workoutHeader: some View {
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
 
-            Text(day.displayName)
+            HStack(alignment: .center) {
+
+                Text(
+                    selectedExercises.isEmpty
+                        ? "Rest Day!"
+                        : workoutName
+                )
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("\(day.exercises.count) exercises scheduled")
-                .foregroundStyle(.secondary)
+                Spacer()
 
-            Text("Swipe left on an exercise to mark it as done.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Button {
+
+                    editWorkout()
+
+                } label: {
+
+                    Label(
+                        "Edit Workout",
+                        systemImage: "pencil"
+                    )
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.blue)
+                    .padding(10)
+                    .background(
+                        Color.blue.opacity(0.15)
+                    )
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+
+            if !selectedExercises.isEmpty {
+
+                Text("\(totalExercises) exercises scheduled")
+                    .foregroundStyle(.secondary)
+
+                Text("Swipe left on an exercise to mark it as done.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - Customization Label
+
+    private var customizationLabel: some View {
+
+        HStack(spacing: 8) {
+
+            Image(systemName: "calendar.badge.clock")
+
+            Text("Customized for this date only")
+                .fontWeight(.medium)
+
+            Spacer()
+        }
+        .font(.caption)
+        .foregroundStyle(.blue)
+        .padding(12)
+        .background(Color.blue.opacity(0.10))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 10)
+        )
     }
 
     // MARK: - Exercise Rows
 
     private func exerciseListRow(
         scheduled: ScheduledExercise,
-        routine: WorkoutRoutine,
-        day: WorkoutDay
+        routine: WorkoutRoutine
     ) -> some View {
 
-        let isCompleted = completedIDs.contains(scheduled.id)
+        let isCompleted =
+            completedIDs.contains(scheduled.trackingID)
 
         return Group {
 
@@ -326,6 +485,7 @@ struct TodayView: View {
                 : Color(white: 0.10)
         )
         .listRowSeparator(.hidden)
+
         .swipeActions(
             edge: .trailing,
             allowsFullSwipe: false
@@ -352,8 +512,7 @@ struct TodayView: View {
 
                     completeExercise(
                         scheduled,
-                        routine: routine,
-                        day: day
+                        routine: routine
                     )
 
                 } label: {
@@ -366,6 +525,7 @@ struct TodayView: View {
                 .tint(.green)
             }
         }
+
         .contextMenu {
 
             if isCompleted {
@@ -388,8 +548,7 @@ struct TodayView: View {
 
                     completeExercise(
                         scheduled,
-                        routine: routine,
-                        day: day
+                        routine: routine
                     )
 
                 } label: {
@@ -428,7 +587,9 @@ struct TodayView: View {
         .padding(25)
         .frame(maxWidth: .infinity)
         .background(Color.green.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 20)
+        )
     }
 
     // MARK: - No Active Routine
@@ -470,7 +631,9 @@ struct TodayView: View {
         .padding(24)
         .frame(maxWidth: .infinity)
         .background(Color(white: 0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 20)
+        )
     }
 
     // MARK: - Rest Day
@@ -485,13 +648,28 @@ struct TodayView: View {
                     .font(.system(size: 60))
                     .foregroundStyle(.blue)
 
-                Text("Rest Day!")
-                    .font(.largeTitle)
+                Text("Time to Recover")
+                    .font(.title2)
                     .fontWeight(.bold)
 
-                Text("Take time to recover and prepare for your next workout.")
+                Text("There are no exercises scheduled for this date.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+
+                Button {
+
+                    editWorkout()
+
+                } label: {
+
+                    Label(
+                        "Add a Workout",
+                        systemImage: "plus.circle.fill"
+                    )
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.blue)
+                }
+                .buttonStyle(.plain)
             }
             .padding(30)
             .frame(maxWidth: .infinity)
@@ -504,7 +682,8 @@ struct TodayView: View {
 
                 nextWorkoutCard(
                     date: next.date,
-                    day: next.day
+                    name: next.name,
+                    count: next.count
                 )
             }
         }
@@ -514,7 +693,8 @@ struct TodayView: View {
 
     private func nextWorkoutCard(
         date: Date,
-        day: WorkoutDay
+        name: String,
+        count: Int
     ) -> some View {
 
         VStack(alignment: .leading, spacing: 10) {
@@ -523,33 +703,62 @@ struct TodayView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            Text(day.displayName)
+            Text(name)
                 .font(.title2)
                 .fontWeight(.bold)
 
             Text(
                 date.formatted(
-                    .dateTime.weekday(.wide).month(.wide).day()
+                    .dateTime.weekday(.wide)
+                        .month(.wide)
+                        .day()
                 )
             )
             .foregroundStyle(.blue)
 
-            Text("\(day.exercises.count) exercises scheduled")
+            Text("\(count) exercises scheduled")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(white: 0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 16)
+        )
+    }
+
+    // MARK: - Edit Workout
+
+    private func editWorkout() {
+
+        guard let routine = activeRoutine else {
+            return
+        }
+
+        do {
+
+            let workout = try DailyWorkoutService.createWorkout(
+                routine: routine,
+                day: selectedDay,
+                date: selectedDate,
+                context: modelContext
+            )
+
+            editingWorkout = workout
+
+        } catch {
+
+            showError = true
+            print("Daily workout error: \(error)")
+        }
     }
 
     // MARK: - Complete Exercise
 
     private func completeExercise(
         _ scheduled: ScheduledExercise,
-        routine: WorkoutRoutine,
-        day: WorkoutDay
+        routine: WorkoutRoutine
     ) {
 
         do {
@@ -557,7 +766,7 @@ struct TodayView: View {
             try WorkoutTrackingService.completeExercise(
                 scheduled,
                 routine: routine,
-                day: day,
+                workoutName: workoutName,
                 date: selectedDate,
                 context: modelContext
             )
@@ -565,7 +774,6 @@ struct TodayView: View {
         } catch {
 
             showError = true
-
             print("Completion error: \(error)")
         }
     }
@@ -587,7 +795,6 @@ struct TodayView: View {
         } catch {
 
             showError = true
-
             print("Undo error: \(error)")
         }
     }

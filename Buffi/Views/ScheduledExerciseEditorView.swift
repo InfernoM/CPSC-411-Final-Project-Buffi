@@ -2,10 +2,13 @@ import SwiftUI
 import SwiftData
 
 struct ScheduledExerciseEditorView: View {
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    let day: WorkoutDay
+    var day: WorkoutDay? = nil
+    var dailyWorkout: DailyWorkout? = nil
+
     let exercise: ExerciseDefinition?
 
     var scheduledExercise: ScheduledExercise? = nil
@@ -18,14 +21,40 @@ struct ScheduledExerciseEditorView: View {
     @State private var notes = ""
     @State private var showError = false
 
+    private var targetName: String {
+
+        if let dailyWorkout = dailyWorkout {
+
+            return dailyWorkout.date.formatted(
+                .dateTime.month(.abbreviated).day()
+            )
+        }
+
+        return day?.dayName ?? "Workout"
+    }
+
+    private var targetExercises: [ScheduledExercise] {
+
+        if let dailyWorkout = dailyWorkout {
+            return dailyWorkout.exercises
+        }
+
+        return day?.exercises ?? []
+    }
+
     var body: some View {
+
         Form {
+
             Section("Exercise") {
+
                 Text(exercise?.name ?? "Unknown Exercise")
                     .font(.headline)
 
                 if let exercise = exercise {
+
                     if !exercise.isCardio {
+
                         Text(
                             exercise.primaryMuscles
                                 .joined(separator: ", ")
@@ -38,6 +67,7 @@ struct ScheduledExerciseEditorView: View {
                         .foregroundStyle(.blue)
 
                     NavigationLink("View Exercise Details") {
+
                         ExerciseDefinitionDetailView(
                             exercise: exercise
                         )
@@ -45,16 +75,41 @@ struct ScheduledExerciseEditorView: View {
                 }
             }
 
+            if let dailyWorkout = dailyWorkout {
+
+                Section("Selected Date") {
+
+                    Label(
+                        dailyWorkout.date.formatted(
+                            .dateTime.weekday(.wide)
+                                .month(.wide)
+                                .day()
+                        ),
+                        systemImage: "calendar"
+                    )
+                    .foregroundStyle(.blue)
+
+                    Text("Changes apply only to this date.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             if exercise?.isCardio == true {
+
                 Section("Cardio Configuration") {
+
                     Stepper(
                         "Duration: \(duration) minutes",
                         value: $duration,
                         in: 1...300
                     )
                 }
+
             } else {
+
                 Section("Strength Configuration") {
+
                     Stepper(
                         "Sets: \(sets)",
                         value: $sets,
@@ -68,6 +123,7 @@ struct ScheduledExerciseEditorView: View {
                     )
 
                     HStack {
+
                         Text("Weight (lbs)")
 
                         Spacer()
@@ -84,6 +140,7 @@ struct ScheduledExerciseEditorView: View {
             }
 
             Section("Notes") {
+
                 TextField(
                     "Optional exercise notes",
                     text: $notes,
@@ -93,18 +150,27 @@ struct ScheduledExerciseEditorView: View {
             }
 
             Section {
+
                 Button {
+
                     saveExercise()
+
                 } label: {
+
                     Text(
                         scheduledExercise == nil
-                            ? "Add to \(day.dayName)"
+                            ? "Add to \(targetName)"
                             : "Save Changes"
                     )
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
                 }
-                .disabled(exercise == nil || weight < 0)
+                .disabled(
+                    exercise == nil ||
+                    !weight.isFinite ||
+                    weight < 0 ||
+                    (day == nil && dailyWorkout == nil)
+                )
             }
         }
         .navigationTitle(
@@ -116,7 +182,9 @@ struct ScheduledExerciseEditorView: View {
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .onAppear {
+
             if let scheduled = scheduledExercise {
+
                 sets = max(1, scheduled.sets)
                 reps = max(1, scheduled.reps)
                 weight = scheduled.weight
@@ -124,25 +192,34 @@ struct ScheduledExerciseEditorView: View {
                 notes = scheduled.notes
             }
         }
-        .alert("Unable to Save Exercise", isPresented: $showError) {
+        .alert(
+            "Unable to Save Exercise",
+            isPresented: $showError
+        ) {
+
             Button("OK", role: .cancel) {}
+
         } message: {
+
             Text("Please try again.")
         }
     }
 
-    private func saveExercise() {
-        guard let exercise = exercise else {
-            return
-        }
+    // MARK: - Save Exercise
 
-        guard weight >= 0 else {
+    private func saveExercise() {
+
+        guard let exercise = exercise,
+              weight.isFinite,
+              weight >= 0,
+              (day != nil) != (dailyWorkout != nil) else {
             return
         }
 
         let isCardio = exercise.isCardio
 
         if let scheduled = scheduledExercise {
+
             scheduled.sets = isCardio ? 0 : sets
             scheduled.reps = isCardio ? 0 : reps
             scheduled.weight = isCardio ? 0 : weight
@@ -150,8 +227,9 @@ struct ScheduledExerciseEditorView: View {
             scheduled.notes = notes
 
         } else {
+
             let nextOrder =
-                (day.exercises.map { $0.order }.max() ?? -1) + 1
+                (targetExercises.map { $0.order }.max() ?? -1) + 1
 
             let scheduled = ScheduledExercise(
                 exercise: exercise,
@@ -164,18 +242,32 @@ struct ScheduledExerciseEditorView: View {
             )
 
             modelContext.insert(scheduled)
-            scheduled.workoutDay = day
+
+            if let dailyWorkout = dailyWorkout {
+
+                scheduled.dailyWorkout = dailyWorkout
+
+            } else if let day = day {
+
+                scheduled.workoutDay = day
+            }
         }
 
         do {
+
             try modelContext.save()
 
             if let onSaved = onSaved {
+
                 onSaved()
+
             } else {
+
                 dismiss()
             }
+
         } catch {
+
             modelContext.rollback()
             showError = true
         }

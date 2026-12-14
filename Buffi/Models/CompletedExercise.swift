@@ -25,19 +25,25 @@ class CompletedExercise {
         completedAt: Date = Date()
     ) {
         self.id = UUID()
-        self.scheduledExerciseID = scheduledExercise.id
+
+        self.scheduledExerciseID =
+            scheduledExercise.trackingID
 
         self.exerciseName =
-            scheduledExercise.exercise?.name ?? "Unknown Exercise"
+            scheduledExercise.exercise?.name
+            ?? "Unknown Exercise"
 
         self.primaryMuscles =
-            scheduledExercise.exercise?.primaryMuscles ?? []
+            scheduledExercise.exercise?.primaryMuscles
+            ?? []
 
         self.secondaryMuscles =
-            scheduledExercise.exercise?.secondaryMuscles ?? []
+            scheduledExercise.exercise?.secondaryMuscles
+            ?? []
 
         self.category =
-            scheduledExercise.exercise?.category ?? "Strength"
+            scheduledExercise.exercise?.category
+            ?? "Strength"
 
         self.sets = scheduledExercise.sets
         self.reps = scheduledExercise.reps

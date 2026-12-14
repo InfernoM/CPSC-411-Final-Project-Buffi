@@ -11,7 +11,10 @@ struct WorkoutTrackingService {
     ) throws -> [CompletedExercise] {
 
         let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
+
+        let startOfDay = calendar.startOfDay(
+            for: date
+        )
 
         guard let endOfDay = calendar.date(
             byAdding: .day,
@@ -21,7 +24,7 @@ struct WorkoutTrackingService {
             return []
         }
 
-        let scheduledID = scheduledExercise.id
+        let scheduledID = scheduledExercise.trackingID
 
         let descriptor = FetchDescriptor<CompletedExercise>(
             predicate: #Predicate<CompletedExercise> { record in
@@ -37,7 +40,7 @@ struct WorkoutTrackingService {
     static func completeExercise(
         _ scheduledExercise: ScheduledExercise,
         routine: WorkoutRoutine,
-        day: WorkoutDay,
+        workoutName: String,
         date: Date,
         context: ModelContext
     ) throws {
@@ -56,14 +59,15 @@ struct WorkoutTrackingService {
             return
         }
 
-        let completionDate = Calendar.current.isDateInToday(date)
-            ? Date()
-            : date
+        let completionDate =
+            Calendar.current.isDateInToday(date)
+                ? Date()
+                : date
 
         let session = WorkoutSession(
             date: completionDate,
             routineName: routine.name,
-            workoutName: day.displayName
+            workoutName: workoutName
         )
 
         context.insert(session)
@@ -79,10 +83,30 @@ struct WorkoutTrackingService {
 
         do {
             try context.save()
+
         } catch {
             context.rollback()
             throw error
         }
+    }
+
+    // Compatibility with the original TodayView
+
+    static func completeExercise(
+        _ scheduledExercise: ScheduledExercise,
+        routine: WorkoutRoutine,
+        day: WorkoutDay,
+        date: Date,
+        context: ModelContext
+    ) throws {
+
+        try completeExercise(
+            scheduledExercise,
+            routine: routine,
+            workoutName: day.displayName,
+            date: date,
+            context: context
+        )
     }
 
     static func undoCompletion(
@@ -112,6 +136,7 @@ struct WorkoutTrackingService {
 
         do {
             try context.save()
+
         } catch {
             context.rollback()
             throw error
