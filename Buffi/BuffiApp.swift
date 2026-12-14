@@ -20,3 +20,4 @@ struct BuffiApp: App {
         ])
     }
 }
+
