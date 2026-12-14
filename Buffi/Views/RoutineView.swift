@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct RoutineView: View {
+
     @Query(sort: \WorkoutRoutine.createdAt, order: .reverse)
     private var routines: [WorkoutRoutine]
 
@@ -9,37 +10,31 @@ struct RoutineView: View {
         routines.first { $0.isActive }
     }
 
+    private var inactiveRoutines: [WorkoutRoutine] {
+        routines.filter { !$0.isActive }
+    }
+
     var body: some View {
+
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
 
-                NavigationLink {
-                    CreateRoutineView()
-                } label: {
-                    Label(
-                        "Create Custom Routine",
-                        systemImage: "plus.circle.fill"
-                    )
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue)
-                    .clipShape(
-                        RoundedRectangle(cornerRadius: 12)
-                    )
-                }
+                createRoutineButton
 
                 if let activeRoutine = activeRoutine {
+
                     Text("Active Routine")
                         .font(.title2)
                         .fontWeight(.bold)
 
                     NavigationLink {
+
                         RoutineDetailView(
                             routine: activeRoutine
                         )
+
                     } label: {
+
                         routineCard(activeRoutine)
                     }
                     .buttonStyle(.plain)
@@ -50,18 +45,33 @@ struct RoutineView: View {
                     .fontWeight(.bold)
 
                 if routines.isEmpty {
+
                     ContentUnavailableView(
                         "No Workout Routines",
                         systemImage: "calendar",
                         description: Text(
-                            "Create your first workout routine."
+                            "Create a custom routine or choose a premade routine below."
                         )
                     )
+
+                } else if inactiveRoutines.isEmpty {
+
+                    Text("Your active routine is shown above.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
                 } else {
-                    ForEach(routines) { routine in
+
+                    ForEach(inactiveRoutines) { routine in
+
                         NavigationLink {
-                            RoutineDetailView(routine: routine)
+
+                            RoutineDetailView(
+                                routine: routine
+                            )
+
                         } label: {
+
                             routineCard(routine)
                         }
                         .buttonStyle(.plain)
@@ -72,29 +82,24 @@ struct RoutineView: View {
                     .font(.title2)
                     .fontWeight(.bold)
 
-                presetCard(
-                    name: "Push Pull Legs",
-                    description: "3–6 days per week",
-                    goal: "Muscle Growth"
-                )
+                Text("Choose a workout plan to match your fitness goals.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-                presetCard(
-                    name: "Upper / Lower",
-                    description: "4 days per week",
-                    goal: "Strength and Muscle Growth"
-                )
+                ForEach(PresetRoutineData.allRoutines) { preset in
 
-                presetCard(
-                    name: "Full Body",
-                    description: "3 days per week",
-                    goal: "Beginner Friendly"
-                )
+                    NavigationLink {
 
-                presetCard(
-                    name: "Bro Split",
-                    description: "5 days per week",
-                    goal: "Individual Muscle Focus"
-                )
+                        PresetRoutineDetailView(
+                            preset: preset
+                        )
+
+                    } label: {
+
+                        presetCard(preset)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .padding()
         }
@@ -102,17 +107,48 @@ struct RoutineView: View {
         .background(Color.black.ignoresSafeArea())
     }
 
+    // MARK: - Create Routine Button
+
+    private var createRoutineButton: some View {
+
+        NavigationLink {
+
+            CreateRoutineView()
+
+        } label: {
+
+            Label(
+                "Create Custom Routine",
+                systemImage: "plus.circle.fill"
+            )
+            .fontWeight(.semibold)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color.blue)
+            .clipShape(
+                RoundedRectangle(cornerRadius: 12)
+            )
+        }
+    }
+
+    // MARK: - Saved Routine Card
+
     private func routineCard(
         _ routine: WorkoutRoutine
     ) -> some View {
+
         VStack(alignment: .leading, spacing: 10) {
+
             HStack {
+
                 Text(routine.name)
                     .font(.headline)
 
                 Spacer()
 
                 if routine.isActive {
+
                     Label(
                         "Active",
                         systemImage: "checkmark.circle.fill"
@@ -126,8 +162,11 @@ struct RoutineView: View {
             }
 
             if !routine.routineDescription.isEmpty {
+
                 Text(routine.routineDescription)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
 
             Text(routine.goal)
@@ -139,6 +178,16 @@ struct RoutineView: View {
             )
             .font(.caption)
             .foregroundStyle(.secondary)
+
+            if routine.isPreset {
+
+                Label(
+                    "Premade Routine",
+                    systemImage: "square.stack"
+                )
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,29 +195,91 @@ struct RoutineView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
+    // MARK: - Premade Routine Card
+
     private func presetCard(
-        name: String,
-        description: String,
-        goal: String
+        _ preset: PresetRoutine
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(name)
-                .font(.headline)
 
-            Text(description)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 16) {
 
-            Text(goal)
-                .font(.caption)
-                .foregroundStyle(.blue)
+            HStack(spacing: 15) {
 
-            Text("Coming Soon")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                Image(systemName: preset.icon)
+                    .font(.title2)
+                    .foregroundStyle(.blue)
+                    .frame(width: 50, height: 50)
+                    .background(Color.blue.opacity(0.15))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 12)
+                    )
+
+                VStack(alignment: .leading, spacing: 6) {
+
+                    Text(preset.name)
+                        .font(.headline)
+
+                    Text(
+                        "\(preset.workoutDays) days per week · \(preset.difficulty)"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                    Text(preset.goal)
+                        .font(.caption)
+                        .foregroundStyle(.blue)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.secondary)
+            }
+
+            presetWeekPreview(preset)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(white: 0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    // MARK: - Weekly Preview
+
+    private func presetWeekPreview(
+        _ preset: PresetRoutine
+    ) -> some View {
+
+        let weekdays = [2, 3, 4, 5, 6, 7, 1]
+        let labels = ["M", "T", "W", "T", "F", "S", "S"]
+
+        return HStack(spacing: 6) {
+
+            ForEach(0..<7, id: \.self) { index in
+
+                let day = preset.days.first {
+                    $0.weekday == weekdays[index]
+                }
+
+                let isWorkoutDay =
+                    !(day?.exercises.isEmpty ?? true)
+
+                VStack(spacing: 6) {
+
+                    Text(labels[index])
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(
+                            isWorkoutDay
+                                ? Color.blue
+                                : Color.gray.opacity(0.25)
+                        )
+                        .frame(height: 5)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
     }
 }
